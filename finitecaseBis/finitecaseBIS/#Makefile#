@@ -1,0 +1,22 @@
+CC=gcc
+CXX=g++
+RM=rm -f
+CPPFLAGS=-g $(shell root-config --cflags)
+LDFLAGS=-g $(shell root-config --ldflags)
+LDLIBS=$(shell root-config --libs)
+
+SRCS=main.cpp backward_resolution.cpp parser.cpp
+OBJS=$(subst .cc,.o,$(SRCS))
+
+all: main
+
+main: $(OBJS)
+    $(CXX) $(LDFLAGS) -o main $(OBJS) $(LDLIBS) 
+
+main.o: main.cpp parser.hpp backward_resolution.hpp
+
+clean:
+    $(RM) $(OBJS)
+
+distclean: clean
+    $(RM) tool

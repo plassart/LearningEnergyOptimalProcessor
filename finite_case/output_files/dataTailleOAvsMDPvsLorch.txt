@@ -1,0 +1,3 @@
+MoyenneTaille<-c(1.70629)
+LorchvsMDP<-c(901.976)
+OAvsMDP<-c(1585.28)

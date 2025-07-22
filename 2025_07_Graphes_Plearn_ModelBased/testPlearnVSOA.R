@@ -1,0 +1,191 @@
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost2.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123.txt")
+
+
+# Convergence of P(a) towards P*(a)
+pdf("ConvergencePL_boxplot.pdf", width = 12, height = 6);
+par(mar = c(5, 5, 4, 2))  # marges : bas, gauche, haut, droite
+nbrIter<-c(100,1000,10000,100000)
+nbrIter<-log10(nbrIter)
+plot(1,xlim=c(1.8,5.1),ylim=c(-0.01,0.20),type="n",xlab="Learning period",ylab=expression(paste("Learning error: ", bgroup("||",q[t]-q,"||")[1])),xaxt="n") 
+
+boxplot(ecartPlearnPstar100,ecartPlearnPstar1000,ecartPlearnPstar10000,ecartPlearnPstar100000,at=nbrIter,add=T, yaxt="n",names=c("100","1000","10000","100000"),boxwex=0.2)
+points(nbrIter[1],mean(ecartPlearnPstar100),lty=3,col="red",pch=19)
+points(nbrIter[2],mean(ecartPlearnPstar1000),lty=3,col="red",pch=19)
+points(nbrIter[3],mean(ecartPlearnPstar10000),lty=3,col="red",pch=19)
+points(nbrIter[4],mean(ecartPlearnPstar100000),lty=3,col="red",pch=19)
+lines(c(mean(ecartPlearnPstar100),mean(ecartPlearnPstar1000),mean(ecartPlearnPstar10000),mean(ecartPlearnPstar100000))~nbrIter,col="red")
+# segments(0,mean(ecartPlearnPstar100),nbrIter[1],mean(ecartPlearnPstar100),col="red",lty=3)
+# axis(2, at=mean(ecartPlearnPstar100),labels="7.5",col.axis="red", las=2, cex.axis=1.2, tck=-.01)
+# segments(0,mean(ecartPlearnPstar10000),nbrIter[5],mean(ecartPlearnPstar10000),col="red",lty=3)
+# axis(2, at=mean(ecartPlearnPstar10000),labels="1.1",col.axis="red", las=2, cex.axis=1.2, tck=-.01)
+abline(h=0,lty=3)
+dev.off()
+
+# test ggplot pour passer a la representation violin #### 
+# creation du dataframe pour ggplot; 
+pdf("ConvergencePL_violin.pdf", width = 12, height = 6);
+ecart <- c(ecartPlearnPstar100, ecartPlearnPstar1000, ecartPlearnPstar10000, ecartPlearnPstar100000)
+iter <- c(rep(100, length(ecartPlearnPstar100)), rep(1000, length(ecartPlearnPstar1000)), rep(10000, length(ecartPlearnPstar10000)),rep(100000, length(ecartPlearnPstar100000)))
+df <- data.frame(iteration = factor(iter, levels = c(100, 1000, 10000, 100000)), log_iter = log10(iter), ecart = ecart)
+
+library(ggplot2)
+
+ggplot(df, aes(x = log_iter, y = ecart, group = iteration)) +
+  geom_violin(fill = "lightblue", color = "black", width = 1) +
+  stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
+  stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  # geom_vline(xintercept = log10(iter[1])-0.8, linetype = "dashed", color = "black") +  # ligne verticale
+  scale_x_continuous(breaks = log10(c(100, 1000, 10000, 100000)),
+                     labels = c("100", "1000", "10000", "100000")) +
+  scale_y_continuous(breaks = seq(0, 0.35, by = 0.05)) +
+  labs(x = "Learning period", y = expression(paste("Learning error: ", bgroup("||",q[t]-q,"||")[1])))
+dev.off()
+
+####### Overconsumption of OA vs Learning of Pmatrix  #### 
+# # 100 iterations
+# test1Gain<-c(1.24,0.00,20.98,2.71,3.48,7.92,14.65,3.03,8.33,8.72,2.73,0.70,3.14,2.67,15.30,35.70,34.22,22.06,1.49,18.70,0.00,0.00,28.23,4.28,3.39,6.39,0.00,0.00,1.15,27.60,11.24,7.09,4.11,0.00,3.81,25.63,0.00,3.59,0.00,0.00,0.00,17.80,0.00,12.70,1.18,0.00,11.66,21.09,6.26,20.30,2.34,12.42,21.83,0.00,4.08,3.45,0.00,3.45,0.00,21.13,2.12,3.78,0.00,20.66,4.23,26.46)
+# # pct moyen pour 66 itérations : 8.35 % 
+# # 1000 iterations
+# test2Gain<-c(0.00,0.00,20.98,0.00,3.48,7.92,14.65,2.36,8.33,8.72,1.34,0.70,3.14,2.67,15.30,35.70,34.22,22.06,1.49,19.52,0.00,0.00,20.85,4.28,3.39,6.39,0.00,0.00,1.15,27.60,11.24,7.09,3.43,0.00,3.81,25.63,0.00,3.59,0.00,0.00,0.00,2.60,0.00,12.70,0.00,0.00,11.66,21.09,6.26,20.30,1.18,11.18,20.61,0.00,4.08,3.45,0.00,3.45,0.00,21.13,2.12,3.78,0.00,20.66,3.02,26.46)
+# # pct moyen pour 66 itérations : 7.83 %  
+# test3Gain<-c(0.00,0.00,22.13,0.00,3.48,7.92,14.65,2.36,8.33,8.72,2.73,0.70,3.14,2.67,15.30,35.70,34.22,22.06,1.49,19.52,0.00,0.00,28.23,4.28,3.39,6.39,0.00,0.00,1.15,27.60,11.24,7.09,2.76,0.00,3.81,25.63,0.00,3.59,0.00,0.00,0.00,2.60,0.00,12.70,1.18,0.00,11.66,21.09,0.00,20.30,2.34,11.18,20.61,0.00,4.08,3.45,0.00,3.45,0.00,21.13,2.12,3.78,0.00,20.66,4.23,26.46)
+# #pct moyen pour 66 itérations : 7.93 % 
+# # 100000 iterations
+# test4Gain<-c(0.00,0.00,25.58,0.00,3.48,7.92,14.65,2.36,8.33,8.72,1.34,0.70,3.14,2.67,15.30,35.70,34.22,22.06,1.49,19.52,0.00,0.00,28.23,4.28,3.39,6.39,0.00,0.00,1.15,27.60,11.24,7.09,2.76,0.00,3.81,25.63,0.00,3.59,0.00,0.00,0.00,14.69,0.00,12.70,0.00,0.00,11.66,21.09,6.26,20.30,2.34,13.40,20.61,0.00,4.08,3.45,0.00,3.45,0.00,21.13,2.12,3.78,0.00,20.66,4.23,26.46);
+# # pct moyen pour 66 itérations : 8.25 %
+pdf("OverconsumptionOAvsPL_boxplot.pdf", width = 12, height = 6);
+test1Gain<-overcostOAvsPl100
+test2Gain<-overcostOAvsPl1000
+test3Gain<-overcostOAvsPl10000
+test4Gain<-overcostOAvsPl100000
+m1<-signif(mean(test1Gain),2)
+m4<-signif(mean(test4Gain),2)
+
+nbrIter<-c(100,1000,10000,100000)
+nbrIter<-log10(nbrIter)
+par(mar = c(5, 4, 4, 4))  # marges : bas, gauche, haut, droite
+# comparaison convergence
+plot(1,xlim=c(nbrIter[1]-0.3,nbrIter[4]+0.2),ylim=c(0,40),type="n",xaxt="n",ylab="Over-cost (%) of (OA) vs (L)",xlab="Learning period") 
+boxplot(test1Gain,test2Gain,test3Gain,test4Gain,at=nbrIter,add=T, yaxt="n",names=c("100","1000","10000","100000"),boxwex=0.2)
+points(nbrIter[1],mean(test1Gain),lty=3,col="red",pch=19)
+points(nbrIter[2],mean(test2Gain),lty=3,col="red",pch=19)
+points(nbrIter[3],mean(test3Gain),lty=3,col="red",pch=19)
+points(nbrIter[4],mean(test4Gain),lty=3,col="red",pch=19)
+lines(c(mean(test1Gain),mean(test2Gain),mean(test3Gain),mean(test4Gain))~nbrIter,col="red")
+
+# Ligne pointillée partant de la gauche jusqu'à nbrIter[1] à hauteur mean(test1Gain)
+segments(x0 = par("usr")[1], y0 = mean(test1Gain), x1 = nbrIter[1], y1 = mean(test1Gain), col = "red", lty = 3)
+axis(2, at=mean(test1Gain),labels=m1,col.axis="red", las=2, cex.axis=1.2, tck=-.01)
+# Ligne pointillée partant de nbrIter[4] jusqu'à la droite du graphique
+segments(x0 = nbrIter[4], y0 = mean(test4Gain), x1 = par("usr")[2], y1 = mean(test4Gain), col = "red", lty = 3)
+axis(4, at=mean(test4Gain),labels=m4,col.axis="red", las=2, cex.axis=1.2, tck=-.01)
+abline(h=0,lty=3)
+dev.off()
+
+
+####### Overconsumption of OA vs Learning of Pmatrix ####  
+
+pdf("OverconsumptionOAvsPL.pdf", width = 12, height = 6);
+#test1Gain<-c(0.00,0.00,22.13,0.00,3.48,7.92,14.65,2.36,8.33,8.72,2.73,0.70,3.14,2.67,15.30,35.70,34.22,22.06,1.49,19.52,0.00,0.00,28.23,4.28,3.39,6.39,0.00,0.00,1.15,27.60,11.24,7.09,2.76,0.00,3.81,25.63,0.00,3.59,0.00,0.00,0.00,2.60,0.00,12.70,1.18,0.00,11.66,21.09,0.00,20.30,2.34,11.18,20.61,0.00,4.08,3.45,0.00,3.45,0.00,21.13,2.12,3.78,0.00,20.66,4.23,26.46)
+max(test1Gain)
+# par(mfrow=c(1,2)) # separation en deux grqphe sur une figure
+
+barplot(sort(test1Gain), ylim=c(min(test1Gain)-15,max(test1Gain)+2), col="blue", main="Over-consumption of OA vs (PL)", xlab="Simulation Number", ylab="Over-consumption (%)")
+#for 70 different task sets with 1000 learning steps
+
+test<-seq(1:length(test1Gain));
+test<-test*1.2
+abline(h=mean(test1Gain),col="red",lwd=2, cex =1.2)
+cols<-c("red");#,NA,"blue",NA,"Darkgreen"
+legend("topleft",c("Mean"),col=cols[1:7],bty="n", cex =1, lwd = 2);#,NA,"median",NA,"95% Confident Interval"pch=rep(19,2)
+axis(2, at=mean(test1Gain),labels="6.40",col.axis="red", las=2, cex.axis=1.2, tck=-.01)
+
+abs<-0;
+for (i in 0:70) {
+  if (i%%5==0) {
+    abs<-c(abs,abs[length(abs)]+6);
+  }
+}
+label<-0;
+for (i in 2:length(abs)) {
+  label<-c(label,abs[i]-i+1);
+}
+axis(1, at=abs,labels=label, las=2, cex.axis=1, tck=-.01)
+
+# nbbar <-c(length(test1Gain[which(test1Gain< -0.1)])/length(test1Gain),length(test1Gain[which(test1Gain<=0)])/length(test1Gain), length(test1Gain[which(test1Gain<=5)])/length(test1Gain), length(test1Gain[which(test1Gain<=10)])/length(test1Gain),length(test1Gain[which(test1Gain<=15)])/length(test1Gain),length(test1Gain[which(test1Gain<=20)])/length(test1Gain),length(test1Gain)/length(test1Gain))
+# nbbar<-nbbar*100;
+# meanvalue<-c(mean(test1Gain[which(test1Gain< -0.01)]),mean(test1Gain[which(test1Gain<=0)]), mean(test1Gain[which(test1Gain<=5)]), mean(test1Gain[which(test1Gain<=10)]),mean(test1Gain[which(test1Gain<=15)]),mean(test1Gain[which(test1Gain<=20)]),mean(test1Gain))
+# type=c("x < 0","x <= 0","x < 5","x < 10","x < 15","x < 20","x < 50");
+# #colnames(nbbar) = type;
+# barplot(nbbar, ylim=c(0,100),names=type, col="blue", main="Over-consumption OA versus (PL) gathering by Over-cost", xlab="Range of Over-consumption with x the Over-consumption", ylab="Number of simulations (%)")
+# #with 1000 learning steps
+# # box()
+dev.off()
+
+#### Sous format ggplot #### 
+pdf("OverconsumptionOAvsPLdetailed_barplot.pdf", width = 12, height = 6);
+# Tri pour barplot
+testGain<-test3Gain
+df_sorted <- data.frame(Index = seq_along(testGain),
+                        Value = sort(testGain))
+
+# Graphique
+ggplot(df_sorted, aes(x = factor(Index), y = Value)) +
+  geom_bar(stat = "identity", fill = "blue") +
+  geom_hline(yintercept = mean(testGain), color = "red", linetype = "dashed", size = 1) +
+  annotate("text", x = 5, y = mean(testGain) + 1, label = paste("Mean =", round(mean(testGain), 2)), color = "red") +
+  labs(title = "Over-consumption of OA vs (PL)",
+       x = "Simulation Number (sorted)",
+       y = "Over-consumption (%)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 0, size = 6))  # Lisibilité des numéros
+
+dev.off()
+
+
+# # Calcul des pourcentages
+# nbbar <- c(
+#   mean(test1Gain < -0.1),
+#   mean(test1Gain <= 0),
+#   mean(test1Gain <= 5),
+#   mean(test1Gain <= 10),
+#   mean(test1Gain <= 15),
+#   mean(test1Gain <= 20),
+#   1.0  # 100% pour toutes les données
+# ) * 100
+# 
+# type <- c("x < 0", "x <= 0", "x < 5", "x < 10", "x < 15", "x < 20", "x < 50")
+# 
+# df_range <- data.frame(Range = factor(type, levels = type), Percentage = nbbar)
+# 
+# # Graphique
+# ggplot(df_range, aes(x = Range, y = Percentage)) +
+#   geom_bar(stat = "identity", fill = "blue") +
+#   ylim(0, 100) +
+#   labs(title = "Over-consumption OA vs (PL) grouped by Over-cost range",
+#        x = "Over-consumption Range (x in %)",
+#        y = "Percentage of Simulations (%)") +
+#   theme_minimal()
+
+#### Sous format ggplot - violin #### 
+pdf("OverconsumptionOAvsPL_violinGraph.pdf", width = 12, height = 6);
+# Création d'un data.frame
+df <- data.frame(OverConsumption = test1Gain)
+mean_val <- mean(test1Gain)
+
+# Violin plot
+ggplot(df, aes(x = "OA_vs_PL", y = OverConsumption)) +
+  geom_violin(fill = "skyblue", color = "darkblue", trim = FALSE) +
+  geom_boxplot(width = 0.1, fill = "white", outlier.color = "red", outlier.shape = 8) +
+  geom_hline(yintercept = mean(test1Gain), color = "red", linetype = "dashed", size = 1) +
+  annotate("text", x = 0.6, y = mean_val + 1.5, # Position un peu au-dessus de la moyenne
+           label = paste("Mean =", round(mean_val, 2)),
+           color = "red", size = 5, fontface = "bold", hjust=1) +
+  labs(title = "Violin Plot - Over-consumption of OA vs (PL)",
+       x = "Simulation Group",
+       y = "Over-consumption (%)") +
+  theme_minimal()
+dev.off()
+

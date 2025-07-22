@@ -1,0 +1,46 @@
+## CAS EXEMPLE1 article
+## maturity, T ou +Inf
+## speeds processor
+## sample, nombre d’itération
+## Job
+## period
+## offset
+## size
+## deadline
+## probability_deadline
+## sample number
+## Que des entiers sauf arrival rate
+
+maturity 1000
+maximal speeds processor 15
+sample 1000
+
+maximal deadline reduction 4
+
+offset 0
+period 1
+size 4
+deadline 2
+arrival rate 0.4
+#execution time rate 0.4
+
+offset 0
+period 1
+size 4
+deadline 1
+arrival rate 0.4
+#execution time rate 0.4
+
+#offset 0
+#period 1
+#size 1
+#deadline 2
+#arrival rate 0.1
+#execution time rate 0.1
+
+
+#offset 0
+#period 1
+#size 6
+#deadline 2
+#arrival rate 0.2

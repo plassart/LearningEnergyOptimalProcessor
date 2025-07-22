@@ -1,0 +1,758 @@
+//
+//  LearningArrival.cpp
+//  finite_case
+//
+//  Created by Stéphan on 26/05/2020.
+//  Copyright © 2020 Stéphan. All rights reserved.
+//
+
+#include "LearningArrival.hpp"
+#include "parserTraces.hpp"
+
+bool operator==(const Job& a, const Job& b) {
+    return a.taille == b.taille && a.deadline == b.deadline;
+}
+
+/************************************************************************/
+/*** semi-norm: Span = Max-Min de la différence entre deux itérations ***/
+/************************************************************************/
+//double spanProbaMatrix(unordered_map<size_t, double> & Energie_MatrixProba, unordered_map<size_t, double> & Energie_MatrixProbaPREC,double epsilonProba_VI) {
+//    vector<double> MaxMin;
+//    //    double max_somme=0,min_somme=0;
+//    for (unordered_map<size_t, double>::iterator it = Energie_MatrixProba.begin(); it != Energie_MatrixProba.end(); it++) {
+//        //                max_somme = max(it->second-Energie_MatrixProbaPREC[it->first], max_somme);
+//        //                min_somme = min(it->second-Energie_MatrixProbaPREC[it->first], min_somme);
+//        MaxMin.push_back(it->second-Energie_MatrixProbaPREC[it->first]);
+//    }
+//    //        for (int i=0; i<a.size(); i++) {
+//    //                max_somme=0; min_somme=0;
+//    //                for (int j=0; j<a[i].size(); j++) {
+//    //                        max_somme = max(a[i][j], max_somme); min_somme = min(a[i][j], min_somme);
+//    //                }
+//    //                MaxVect.push_back(max_somme); MinVect.push_back(min_somme);
+//    //        }
+//    //    cout << "MaxMin: " << MaxMin << endl;
+//    double span_value = *max_element(MaxMin.begin(), MaxMin.end()) - *min_element(MaxMin.begin(), MaxMin.end());
+//    // cout << "span_value: " << span_value << " max => " <<  *max_element(MaxMin.begin(), MaxMin.end()) << " et " << *min_element(MaxMin.begin(), MaxMin.end()) << endl;
+//    epsilonProba_VI = span_value;
+//    return span_value;
+//}
+double spanProbaMatrix(vector<double> & Energie_MatrixProba, vector<double> & Energie_MatrixProbaPREC,double epsilonProba_VI) {
+    vector<double> MaxMin;
+    //    double max_somme=0,min_somme=0;
+    for (vector<double>::iterator it = Energie_MatrixProba.begin(); it != Energie_MatrixProba.end(); it++) {
+        //                max_somme = max(it->second-Energie_MatrixProbaPREC[it->first], max_somme);
+        //                min_somme = min(it->second-Energie_MatrixProbaPREC[it->first], min_somme);
+        MaxMin.push_back((*it)-Energie_MatrixProbaPREC[(int)distance(Energie_MatrixProba.begin(), it)]);
+    }
+    //        for (int i=0; i<a.size(); i++) {
+    //                max_somme=0; min_somme=0;
+    //                for (int j=0; j<a[i].size(); j++) {
+    //                        max_somme = max(a[i][j], max_somme); min_somme = min(a[i][j], min_somme);
+    //                }
+    //                MaxVect.push_back(max_somme); MinVect.push_back(min_somme);
+    //        }
+    //    cout << "MaxMin: " << MaxMin << endl;
+    double span_value = *max_element(MaxMin.begin(), MaxMin.end()) - *min_element(MaxMin.begin(), MaxMin.end());
+    // cout << "span_value: " << span_value << " max => " <<  *max_element(MaxMin.begin(), MaxMin.end()) << " et " << *min_element(MaxMin.begin(), MaxMin.end()) << endl;
+    epsilonProba_VI = span_value;
+    return span_value;
+}
+
+// Vérification at each t and \forall x \in X, |Et+1(x) - Et(x)| < \epsilon
+bool comparaison_boucle_ProbaMatrix(unordered_map<size_t, double> & Energie_MatrixProba, unordered_map<size_t, double> & Energie_MatrixProbaPREC,double epsilonProba_VI) {
+    for (unordered_map<size_t, double>::iterator it_compare = Energie_MatrixProba.begin(); it_compare != Energie_MatrixProba.end(); it_compare++) {
+        if (abs(it_compare->second - Energie_MatrixProbaPREC[it_compare->first]) > epsilonProba_VI)
+            return false;
+    }
+    return true;
+}
+
+// Applique la vitessecourante à l'ensemble des jobs présent EcheanceTailleX
+// INPUT : EcheanceTailleMDP composé de (deadline,taille)
+int ApplicationVitesse(bool trace, vector<vector<int> > & EcheanceTailleMDP,double vitessecourante, map<int,int> listeC, map<int,int> listeD) {
+    // Applicationde la vitesseMDP
+    int vitesseReal=0;
+    if (listeD.size()>0)
+        vitesseReal = vitessecourante*listeC.begin()->second;// ceil(listeC[vitessecourante]/(double)listeD[1]); // @TODO passer à la vrai valeur
+    if (!trace) {
+        vitesseReal = vitessecourante;
+    }
+    for (int iMDP=0; iMDP<EcheanceTailleMDP.size(); iMDP++) {
+        // 1 car on n'analyse que les tailles
+        for (int iMDPi=1;iMDPi<EcheanceTailleMDP[iMDP].size(); iMDPi++) {
+            if (EcheanceTailleMDP[iMDP][iMDPi] - vitesseReal<=0) {
+                vitesseReal-=EcheanceTailleMDP[iMDP][iMDPi];
+                EcheanceTailleMDP[iMDP].erase(EcheanceTailleMDP[iMDP].begin()+iMDPi); // Attention à la position du pointeur
+                if (EcheanceTailleMDP[iMDP].size()>1) {
+                    iMDPi--; // taille en moins
+                } else {
+                    EcheanceTailleMDP.erase(EcheanceTailleMDP.begin()+iMDP);
+                    iMDP--; // deadline en moins passage à la deadline suivante
+                    break;
+                }
+            } else {
+                EcheanceTailleMDP[iMDP][iMDPi]-=vitesseReal;
+                vitesseReal=0;
+                break;
+            }
+        }
+        if (vitesseReal<=0)
+            break;
+    }
+    // Enleve les vecteurs qui ont qu'un élément (deadline sans taille associée)
+    for (int iMDP=0; iMDP<EcheanceTailleMDP.size(); iMDP++) {
+        if (EcheanceTailleMDP[iMDP].size()<2) {
+            EcheanceTailleMDP.erase(EcheanceTailleMDP.begin()+iMDP+1); // Attention à la position du pointeur
+            iMDP--;
+        }
+    }
+    return 0;
+}
+// Shift l'espace d'etat d'un unité pour les deadlines, et ajout du nouveau job à l'ensemble des jobs présent EcheanceTailleX
+// INPUT : EcheanceTailleMDP composé de (deadline,taille)
+int ShiftAjout(vector<vector<int> > & EcheanceTailleMDP,int taille,int deadline) {
+    for (int i=0;i<EcheanceTailleMDP.size(); i++) {
+        if (EcheanceTailleMDP[i][0] != 0) {
+            EcheanceTailleMDP[i][0] -= 1;
+        } else {
+            EcheanceTailleMDP.erase(EcheanceTailleMDP.begin()+i);
+            i--;
+        }
+    }
+    // Rajout du nouveau job si il est present
+    if (taille!=0) {
+        int lim = 0;
+        // deadline plus petite
+        if (!(EcheanceTailleMDP.empty()) && deadline < EcheanceTailleMDP[0][0]) {
+            vector<int> Add(1,deadline); Add.push_back(taille);
+            EcheanceTailleMDP.insert(EcheanceTailleMDP.begin(),Add);
+        } else {
+            for (int iMDP=0;iMDP<EcheanceTailleMDP.size(); iMDP++) {
+                // deadline égal
+                if (EcheanceTailleMDP[iMDP][0] == deadline) {
+                    EcheanceTailleMDP[iMDP].push_back(taille);
+                    break;
+                }
+                // deadline plus grande, la placer en bonne position
+                if (lim < deadline && ((iMDP == (EcheanceTailleMDP.size())-1) || (deadline < EcheanceTailleMDP[iMDP+1][0]))) {
+                    vector<int> Add(1,deadline); Add.push_back(taille);
+                    EcheanceTailleMDP.insert(EcheanceTailleMDP.begin()+iMDP+1,Add);
+                    break;
+                }
+                lim = EcheanceTailleMDP[iMDP+1][0];
+            }
+        }
+        if (EcheanceTailleMDP.empty()) {
+            if (taille!=0) {
+                vector<int> Add(1,deadline); Add.push_back(taille);
+                EcheanceTailleMDP.push_back(Add);
+            }
+        }
+    }
+    return 0;
+}
+// Cas multiJob
+// Shift l'espace d'etat d'un unité pour les deadlines, et ajout du nouveau job à l'ensemble des jobs présent EcheanceTailleX
+// INPUT : EcheanceTailleMDP composé de (deadline,taille)
+int ShiftAjoutMultiJob(vector<vector<int> > & EcheanceTailleMDP,vector<vector<int> > & job_arrive, map<int,int> listeD) {
+    for (int i=0;i<EcheanceTailleMDP.size(); i++) {
+        if (EcheanceTailleMDP[i][0] != 0) {
+            EcheanceTailleMDP[i][0] -= listeD[1];
+        } else {
+            EcheanceTailleMDP.erase(EcheanceTailleMDP.begin()+i);
+            i--;
+        }
+    }
+    // Rajout du nouveau job si il est present
+    for (int j=0; j<job_arrive.size(); j++) {
+        int taille = job_arrive[j][0]; int deadline = job_arrive[j][1];
+        if (taille!=0) {
+            int lim = 0;
+            // deadline plus petite
+            if (!(EcheanceTailleMDP.empty()) && deadline < EcheanceTailleMDP[0][0]) {
+                vector<int> Add(1,deadline); Add.push_back(taille);
+                EcheanceTailleMDP.insert(EcheanceTailleMDP.begin(),Add);
+            } else {
+                for (int iMDP=0;iMDP<EcheanceTailleMDP.size(); iMDP++) {
+                    // deadline égal
+                    if (EcheanceTailleMDP[iMDP][0] == deadline) {
+                        EcheanceTailleMDP[iMDP].push_back(taille);
+                        break;
+                    }
+                    // deadline plus grande, la placer en bonne position
+                    if (lim < deadline && ((iMDP == (EcheanceTailleMDP.size())-1) || (deadline < EcheanceTailleMDP[iMDP+1][0]))) {
+                        vector<int> Add(1,deadline); Add.push_back(taille);
+                        EcheanceTailleMDP.insert(EcheanceTailleMDP.begin()+iMDP+1,Add);
+                        break;
+                    }
+                    lim = EcheanceTailleMDP[iMDP+1][0];
+                }
+            }
+            if (EcheanceTailleMDP.empty()) {
+                if (taille!=0) {
+                    vector<int> Add(1,deadline); Add.push_back(taille);
+                    EcheanceTailleMDP.push_back(Add);
+                }
+            }
+        }
+    }
+    return 0;
+}
+// Calcul Etat suivant MDP
+int CalculEtatMDP(vector<vector<int> > & EcheanceTailleMDP,map<int,int> & listeD, map<int,int> & listeC, int maxD, vector<int> & EtatMDP) {
+    vector<vector<int> > EcheanceTailleMDPReduce,EcheanceTailleMDPReduceInter;
+    // (c,d) => (creduce, dreduce)
+    EcheanceTailleMDPReduce=EcheanceTailleMDP;
+    for (int iMDP=0; iMDP<EcheanceTailleMDP.size(); iMDP++) {
+        int minid = 0;
+        bool test = false;
+        for (int ii=0; ii<listeD.size(); ii++) {
+            if (minid <= EcheanceTailleMDP[iMDP][0]  && EcheanceTailleMDP[iMDP][0] < listeD[ii+1]) {
+                EcheanceTailleMDPReduce[iMDP][0] = ii;
+                test  = true;
+                break;
+            }
+            minid = listeD[ii+1];
+        }
+        if (!test)
+            EcheanceTailleMDPReduce[iMDP][0] = (int)listeD.size();
+        
+        for (int iext=1;iext<EcheanceTailleMDP[iMDP].size(); iext++) {
+            int minic = 0;
+            for (int ii=0; ii<listeC.size(); ii++) {
+                if (minic < EcheanceTailleMDP[iMDP][iext]  && EcheanceTailleMDP[iMDP][iext] <= listeC[ii+1]) {
+                    EcheanceTailleMDPReduce[iMDP][iext] = ii+1;
+                    break;
+                }
+                minic = listeC[ii+1];
+            }
+        }
+    }
+    // Gather identical D -> associate C
+    int currentD=0,pos=-1;
+    EcheanceTailleMDPReduceInter.clear();
+    for (int iMDP=0; iMDP<EcheanceTailleMDPReduce.size(); iMDP++) {
+        if (currentD != EcheanceTailleMDPReduce[iMDP][0]) {
+            vector<int> add(EcheanceTailleMDPReduce[iMDP].begin(),EcheanceTailleMDPReduce[iMDP].end());
+            EcheanceTailleMDPReduceInter.push_back(add);
+            currentD = EcheanceTailleMDPReduce[iMDP][0];
+            pos++;
+        } else {
+            EcheanceTailleMDPReduceInter[pos].insert(EcheanceTailleMDPReduceInter[pos].end(),EcheanceTailleMDPReduce[iMDP].begin(),EcheanceTailleMDPReduce[iMDP].end());
+        }
+    }
+    // (creduce,dreduce) => state sous forme d'escalier
+    vector<int> stateMDP(maxD,0); // @DONE reduction de l'escalier dun pas
+    int somme=0;
+    for (int iMDP=0; iMDP<EcheanceTailleMDPReduceInter.size(); iMDP++) {
+        for (int is=1;is<EcheanceTailleMDPReduceInter[iMDP].size(); is++)
+        somme+=EcheanceTailleMDPReduceInter[iMDP][is];
+        stateMDP[EcheanceTailleMDPReduceInter[iMDP][0]-1]=somme;
+    }
+    // Etude des echeances non analysees et actualisation des valeurs des plats avant les sauts.
+    for (int i=1; i<stateMDP.size(); i++) {
+        if (stateMDP[i]==0)
+            stateMDP[i]=stateMDP[i-1];
+    }
+    EtatMDP=stateMDP;
+    return 0;
+}
+// Calcul Etat suivant OA; taille de l'etat peut être inférieur à \Delta car seul compte la pente maximale, donc le dernier plateau n'est pas pris en compte
+int CalculEtatOA(vector<vector<int> > & EcheanceTailleOA,map<int,int> & listeD, map<int,int> & listeC, int maxD, vector<int> & EtatOA) {
+    //    // EtatOA sous forme d'escalier
+    //    int size=0;
+    //    if (EcheanceTailleOA.size()>0) {
+    //        // deadline maximale courante
+    //        size = EcheanceTailleOA[EcheanceTailleOA.size()-1][0];
+    //    }
+    //    vector<int> stateOA(size,0);
+    //    int somme=0;
+    //    for (int iOA=0; iOA<EcheanceTailleOA.size(); iOA++) {
+    //        for (int is=1;is<EcheanceTailleOA[iOA].size(); is++)
+    //            somme+=EcheanceTailleOA[iOA][is];
+    //        stateOA[EcheanceTailleOA[iOA][0]-1]=somme;
+    //    }
+    //    if (stateOA.empty())
+    //        stateOA={0,0,0};
+    //    // Etude des echeances non analysees et actualisation des valeurs des plats avant les sauts.
+    //    cout << "3" << endl;
+    //    for (int i=1; i<=stateOA.size(); i++) {
+    //        if (stateOA[i]==0)
+    //            stateOA[i]=stateOA[i-1];
+    //    }
+    //    EtatOA = stateOA;
+    //    cout << "4" << endl;
+    vector<vector<int> > EcheanceTailleOAReduce,EcheanceTailleOAReduceInter;
+    // (c,d) => (c, dreduce), se ramène à la taille \Delta
+    EcheanceTailleOAReduce=EcheanceTailleOA;
+    for (int iMDP=0; iMDP<EcheanceTailleOA.size(); iMDP++) {
+        int minid = 0;
+        bool test = false;
+        for (int ii=0; ii<listeD.size(); ii++) {
+            if (minid <= EcheanceTailleOA[iMDP][0]  && EcheanceTailleOA[iMDP][0] < listeD[ii+1]) {
+                EcheanceTailleOAReduce[iMDP][0] = ii;
+                test  = true;
+                break;
+            }
+            minid = listeD[ii+1];
+        }
+        if (!test)
+            EcheanceTailleOAReduce[iMDP][0] = (int)listeD.size();
+    }
+    // Gather identical D -> associate C
+    int currentD=0,pos=-1;
+    EcheanceTailleOAReduceInter.clear();
+    for (int iMDP=0; iMDP<EcheanceTailleOAReduce.size(); iMDP++) {
+        if (currentD != EcheanceTailleOAReduce[iMDP][0]) {
+            vector<int> add(EcheanceTailleOAReduce[iMDP].begin(),EcheanceTailleOAReduce[iMDP].end());
+            EcheanceTailleOAReduceInter.push_back(add);
+            currentD = EcheanceTailleOAReduce[iMDP][0];
+            pos++;
+        } else {
+            EcheanceTailleOAReduceInter[pos].insert(EcheanceTailleOAReduceInter[pos].end(),EcheanceTailleOAReduce[iMDP].begin(),EcheanceTailleOAReduce[iMDP].end());
+        }
+    }
+    // (c,dreduce) => state sous forme d'escalier
+    vector<int> stateOA(maxD,0);
+    int somme2=0;
+    for (int iMDP=0; iMDP<EcheanceTailleOAReduceInter.size(); iMDP++) {
+        for (int is=1;is<EcheanceTailleOAReduceInter[iMDP].size(); is++)
+        somme2+=EcheanceTailleOAReduceInter[iMDP][is];
+        stateOA[EcheanceTailleOAReduceInter[iMDP][0]-1]=somme2;
+    }
+    // Etude des echeances non analysees et actualisation des valeurs des plats avant les sauts.
+    for (int i=1; i<stateOA.size(); i++) {
+        if (stateOA[i]==0)
+            stateOA[i]=stateOA[i-1];
+    }
+    if (stateOA.empty())
+        stateOA={0,0,0};
+    EtatOA=stateOA;
+    return 0;
+}
+
+// Traces, Simulation à partir de Choixvitesse[etatReduit]=vitesse, Applique OA et MDP sur la vrai trace
+vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_distribution<double> dis, map<int,vector<Job> > & matrix_job, vector<vector<int> > & espace_detat_init,int T,int maxD,int maxP,int maxS,vector<double> & choixVitesse, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,map<int,int> & listeD, map<int,int> & listeC, int TimeStepArrivalDate) {
+    int vitessecouranteMDP,vitessecouranteOA; //int fin = T-max_deadline;
+    vector<double> proba,d_value(maxD,0),vitesse_OA,vitesse,nvel_etat,nvel_etat_res,nvel_etat_OA;
+    vector<double>::iterator it;
+    vector<vector<int> >::iterator it2; //it_OA
+    vector<int> SizeRealJobsOA,SizeRealJobs,DeadlineJobs,DeadlineJobsOA,JobArrive;
+    vector<vector<int> > EcheanceTailleMDP,EcheanceTailleMDPReduce,EcheanceTailleMDPReduceInter,EcheanceTailleOA; // (Echeance,Tailles)
+    vector<vector<int> > job_arrive, output;
+    double totvitesseOA=0,totvitesseMDP=0;
+    double cout_OA_Online=0, cout_MDP_Online=0;
+    
+    int ratelearningtime = (double)20/100;
+    
+    int DebApresLearning=0,simu=100000;
+    if (trace) {
+        DebApresLearning = JobsList.begin()->first + ceil((max_map_element(JobsList)->first - min_map_element(JobsList)->first)*ratelearningtime);
+        simu = max_map_element(JobsList)->first;
+    }
+    int ct,dt;
+    
+    //@TODO mettre le cas multiJob, avec traces
+    for (int i=0;i<simu; i++) {
+        // Cas multijob avec traces.
+        job_arrive.clear();
+        // Parcours la liste de jobs pour entre deux pas de temps entier
+        if (!trace) {
+            // Les jobs sans trace sont contigues
+            output = simulation_job_generale_mersennetwister(generator,dis, matrix_job, maxS, maxD,maxP,1);
+            ct=output[0][0]; dt=output[1][0];
+            JobArrive = {ct,dt};
+            job_arrive.push_back(JobArrive);
+        } else {
+            //            // Les jobs sont eloignes les uns des autres dues au timestep
+            //            for (int j=0; j<(double)TimeStepArrivalDate; j++) {
+            //                if (JobsList.find(j+i+DebApresLearning) != JobsList.end()) {
+            //                    // Cas arrivée on récupére son c et d
+            //                    if (JobsList[j+i+DebApresLearning].empty())
+            //                        cout << "PB" << endl;
+            //                    assert(!(JobsList[j+i+DebApresLearning].empty()));
+            //                    ct = JobsList[j+i+DebApresLearning][1]; // ReduceSizeInteger
+            //                    dt = JobsList[j+i+DebApresLearning][2];
+            //                    JobArrive = {ct,dt};
+            //                    job_arrive.push_back(JobArrive);
+            //                    cout << i << " => (" << ct << "," << dt << ")" << endl;
+            //                }
+            //            }
+            //            if (job_arrive.empty()) {
+            //                JobArrive = {0,0};
+            //                job_arrive.push_back(JobArrive);
+            //            }
+        }
+        // CAS MDP, shift 1 for deadlines, add new job
+        // ShiftAjout(EcheanceTailleMDP,taille,deadline);
+        ShiftAjoutMultiJob(EcheanceTailleMDP,job_arrive,listeD);
+        
+        // Gather identical D -> associate C // (c,d) => (creduce, dreduce) // (creduce,dreduce) => state sous forme d'escalier
+        vector<int> EtatMDP;
+        CalculEtatMDP(EcheanceTailleMDP,listeD,listeC,maxD, EtatMDP);
+
+        // Recherche de la position de letat en fonction du nouvel etat considéré
+        //        it2 = espace_detat_init.find(boost::hash_value(EtatMDP));//boost::hash_value
+        //        it2 = espace_detat_init.find(espace_detat_init.begin(),espace_detat_init.end(),EtatMDP);//boost::hash_value
+        int index = 0; bool vue = 0;
+        for (vector<vector<int> >::iterator itesp = espace_detat_init.begin(); itesp != espace_detat_init.end(); itesp++) {
+            if (*itesp == EtatMDP) {
+                index = (int)distance(espace_detat_init.begin(), itesp);
+                vue = 1;
+                break;
+            }
+        }
+        if (!vue) { // cas etat non vu lors de l'apprentissage, dans ce cas par défaut on prend vOA
+            vitessecouranteMDP = calcul_vitesse_OA(EtatMDP);
+        } else { // cas etat vu dans lapprentissage on prend la vitesse apprise.
+            //            vitessecouranteMDP = choixVitesse[boost::hash_value(EtatMDP)];//boost::hash_value
+            vitessecouranteMDP = choixVitesse[index];
+        }
+        vitesse.push_back(vitessecouranteMDP);
+        ApplicationVitesse(trace,EcheanceTailleMDP,vitessecouranteMDP,listeC,listeD);
+        
+        // CAS OA, shift 1 for deadlines, add new job
+        // ShiftAjout(EcheanceTailleOA,taille,deadline);
+        ShiftAjoutMultiJob(EcheanceTailleOA,job_arrive,listeD);
+        
+        vector<int> EtatOA;
+        CalculEtatOA(EcheanceTailleOA,listeD,listeC,maxD,EtatOA);
+                
+        vitessecouranteOA = calcul_vitesse_OAtrace(trace,EtatOA,listeC);
+        ApplicationVitesse(trace,EcheanceTailleOA,vitessecouranteOA,listeC,listeD);
+        vitesse_OA.push_back(vitessecouranteOA);
+
+        cout_OA_Online += cout_nrj(vitessecouranteOA,INFINITY);
+        totvitesseOA += vitessecouranteOA;
+        totvitesseMDP += vitessecouranteMDP;
+        cout_MDP_Online += cout_nrj(vitessecouranteMDP,INFINITY);
+
+        if (trace) {
+            i += TimeStepArrivalDate;
+        } else {
+            i++;
+        }
+    }
+    cout << "cout_OA " << cout_OA_Online/(double)simu << "  et online " << cout_MDP_Online/(double)simu << endl;
+    cout << "% de différence, overcost de OA vs online, (Cout_OA - cout_online)/cout_online: " << (double)(cout_OA_Online - cout_MDP_Online)*100/(double)cout_MDP_Online<< endl;
+    
+    vector<vector<double> > sortie;
+    sortie.push_back(vitesse); sortie.push_back(vitesse_OA);
+    double OAvsOnline = (double)(cout_OA_Online - cout_MDP_Online)*100/(double)cout_MDP_Online;
+    vector<double> cout_politiquesOAEtOnline;
+    cout_politiquesOAEtOnline.push_back(cout_MDP_Online);
+    cout_politiquesOAEtOnline.push_back(cout_OA_Online);
+    cout_politiquesOAEtOnline.push_back(OAvsOnline);
+    sortie.push_back(cout_politiquesOAEtOnline);
+    // @DONE recuperation de sortie = [vitesse, vitesse_OA] et rajout au resultat des iterations precedentes
+    // @DONE recuperer cout_OA_Online ET cout_MDP_Online.
+    // vecteur de sortie = (vitesse, vitesseOA,cout_politiquesOAEtOnline [cout_MDP_Online,cout_OA_Online,OAvsOnline])
+    return sortie;
+}
+
+/********************************************************************************/
+/**** Changment detat pour espace detat compact (saut_i,d_i)    ******************/
+/*** Entrée: Etat vector<int>, job arrivee et vitesse                         ***/
+/*** Sortie: Etat suivant vector<int>                                         ***/
+/********************************************************************************/
+int ChangementEtatTravailRestant(vector<int> etat_prec, vector<int> & etat_suiv, int vitesse_courante, int ct, int dt) {
+    // Speed Shift -vitesse_courante
+    for (int i=0; i<etat_prec.size(); i++)
+    etat_prec[i]=max(etat_prec[i]-vitesse_courante,0);
+    
+    // Time Shift, -1 deadline
+    etat_prec.erase(etat_prec.begin());
+    etat_prec.push_back(etat_prec[(int)(etat_prec.size())-1]);
+    
+    // Parcours le vecteur et rajoute ct, dt au bon endroit
+    if (ct!=0) {
+        for (int i=dt-1; i<etat_prec.size(); i++)
+        etat_prec[i]+=ct;
+    }
+    etat_suiv = etat_prec;
+    return 0;
+}
+// Cas plusieurs jobs en arrivées
+int ChangementEtatTravailRestantPlusieursJobs(vector<int> etat_prec, vector<int> & etat_suiv, int vitesse_courante, vector<vector<int> > & JobsArrives) {
+    // Speed Shift - vitesse_courante
+    for (int i=0; i<etat_prec.size(); i++)
+    etat_prec[i]=max(etat_prec[i]-vitesse_courante,0);
+    
+    // Time Shift, -1 deadline
+    etat_prec.erase(etat_prec.begin());
+    etat_prec.push_back(etat_prec[(int)(etat_prec.size())-1]);
+    
+    // Parcours le vecteur et rajoute ct, dt au bon endroit
+    for (int i=0;i<JobsArrives.size(); i++) {
+        int ct = JobsArrives[i][0]; int dt = JobsArrives[i][1];
+        if (ct!=0) {
+            for (int i=dt-1; i<etat_prec.size(); i++)
+            etat_prec[i]+=ct;
+        }
+    }
+    
+    etat_suiv = etat_prec;
+    return 0;
+}
+
+/** Apprentissage_Matrice_proba_Justearrive: Apprentissage de la matrice de proba à partir des traces et donc des jobs arrivés
+ ** Input  :
+ ** 
+ ** Output :
+ ** 
+ **/
+//int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distribution<double> dis,int nbSimu,vector<vector<double> > & espaceEtat,double discfact, int maxP, int maxC, int maxD, int maxS, map<int,vector<Job> > & matrix_job, unordered_map<size_t,vector<int> > & EspaceEtatHash,  unordered_map<size_t,double> & ValueHash,unordered_map<size_t,double> & SpeedHash,unordered_map<size_t,double> & VitesseGen_MatrixProb, double epsProba, double epsVI, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,int TimeStepArrivalDate) {
+int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distribution<double> dis,int nbSimu,vector<vector<double> > & espaceEtat,double discfact, int maxP, int maxC, int maxD, int maxS, map<int,vector<Job> > & matrix_job, vector<vector<int> > & EspaceEtatHash, vector<double> & ValueHash, vector<double> & SpeedHash, vector<double> & VitesseGen_MatrixProb, double epsProba, double epsVI, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,int TimeStepArrivalDate,vector<map<int, vector<Job> > > ResJob, vector<double> & probadiffApp) {
+    
+    // P(a) avec a \in \MA, où \MA est la liste (ct,dt) par ordre croissant en ct puis en dt
+    unordered_map<size_t,vector<vector<int> > > JobArrivalHachProba;
+    unordered_map<size_t,double> ProbaJobArrival,Nvisit; // @TODO question t ou nbre de visit ????? A verifier, dans le nouvel algo
+    unordered_map<size_t,vector<vector<int> > >::iterator itK;
+    vector<vector<int> > job_arrive,output;
+    vector<int> JobArrive;
+    size_t Cle;
+    int i=0,ct,dt,deb;
+    
+    // <=========== 1) Apprentissage de P(a), la proba des arrivées sur nbSimu / Learning algo ===========>
+    // @TODO creer en parallele lespace detat, ajout des espaces detats a chaque nouvelle arrivee
+    // Pour chaque a => P(a), qui est amélioré à chaque pas d'iteration
+    // P(a) = [JobArrivalHachProba, ProbaJobArrival] // Table de hachage avec la même clef boost::hash_value
+    cout << "==> DEBUT CREATION FUNCTION ARRIVAL PROBA" << endl;
+    while (i < nbSimu) {
+        deb = JobsList.begin()->first; // creation du job arrivee
+        if (!trace) {
+            job_arrive.clear();
+            output = simulation_job_generale_mersennetwister(generator,dis, matrix_job, maxS, maxD,maxP,1);
+            ct=output[0][0]; dt=output[1][0];
+            JobArrive = {ct,dt};
+            job_arrive.push_back(JobArrive);
+        } else {
+            // <====== Cas multijob avec traces ======>
+            //            job_arrive.clear();
+            //            // Parcours la liste de jobs pour entre deux pas de temps entier
+            //            for (int j=i; j<i+(double)TimeStepArrivalDate; j++) {
+            //                if (JobsList.find(j+deb) != JobsList.end()) {
+            //                    // Cas arrivée on récupére son c et d
+            //                    ct = ReduceSizeInteger[JobsList[j+deb][1]];
+            //                    dt = ReduceDeadlineInteger[JobsList[j+deb][2]];
+            //                    JobArrive = {ct,dt};
+            //                    job_arrive.push_back(JobArrive);
+            //                }
+            //            }
+            //            if (job_arrive.empty()) {
+            //                JobArrive = {0,0};
+            //                job_arrive.push_back(JobArrive);
+            //            }
+        }
+        // Several Jobs
+        Cle = boost::hash_value(job_arrive);
+        
+        // Parcours de l'esemble \MA pour retrouver le job arrivée.
+        itK = JobArrivalHachProba.find(Cle);
+        if (itK != JobArrivalHachProba.end()) {
+            // @DONE Mise à jour de P(a)
+            ProbaJobArrival[Cle] = Nvisit[Cle]/(Nvisit[Cle]+1)*ProbaJobArrival[Cle] + 1/(Nvisit[Cle]+1); // Equation 8
+            Nvisit[Cle]+=1;
+        } else {
+            // Rajout dans la liste
+            JobArrivalHachProba[Cle] = job_arrive;
+            Nvisit[Cle] = 0;
+            ProbaJobArrival[Cle] = 0; // Initialisation de P
+        }
+        // Pour tous les autres différents de it, mise à jour de P(a)
+        for (unordered_map<size_t,double>::iterator it=ProbaJobArrival.begin();it!=ProbaJobArrival.end(); it++) {
+            if (it->first != Cle)
+                it->second = Nvisit[it->first]/(Nvisit[it->first]+1)*it->second;
+        }
+        // cas traces
+        if (trace) {
+            i+=TimeStepArrivalDate;
+        } else {
+            i+=1;
+        }
+    }
+    cout << "==> END CREATION FUNCTION ARRIVAL PROBA" << endl;
+    cout << endl;
+        
+    // <=========== Création de l'espace detat en fonction des arrivée / nettoyage des matrices/vecteurs ===========>
+    vector<vector<double> > espace_detat_bis,espaceEtat2;
+    int maxtaille = 0;
+    // Iterate over the first map and remove elements with value < 0,10
+    for (auto it = ProbaJobArrival.begin(); it != ProbaJobArrival.end(); ) {
+        if (it->second < 0.10) {
+            auto key = it->first;      // Store the key
+            it = ProbaJobArrival.erase(it);      // Remove the element from map1
+            JobArrivalHachProba.erase(key);          // Remove the corresponding element from map2
+        } else {
+            ++it; // Advance the iterator if not erased
+        }
+    }
+    cout << "Simplified state of arrival" << endl;
+    // Parcours l'ensemble des arrivées, regarde le max des sommes des c_i
+    for (auto it = JobArrivalHachProba.begin(); it != JobArrivalHachProba.end(); it++) {
+        int val = 0;
+        for (int iti = 0; iti < it->second.size(); iti++) {
+            val += it->second[iti][0];
+        }
+        if (val>maxtaille)
+            maxtaille = val;
+        Affiche(it->second);
+        cout << "proba: " << ProbaJobArrival[it->first] << endl; cout << endl; // Si proba faible on la supprime
+    }
+    
+    espaceEtat2 = creation_espace_detat(maxtaille,maxD,espace_detat_bis);
+    maxS = 15; // maxS = maxtaille*maxD;
+    vector<int> etatSuivant;
+    vector<double> ValeurPoss;
+    vector<double>::iterator itMax;
+    vector<double> ValueHashPrec;
+    int iter=0;
+    size_t CleVI;
+    // Init
+    for (vector<vector<double> >::iterator it = espaceEtat2.begin(); it != espaceEtat2.end(); it++) {
+        vector<int> etat((*it).begin(), (*it).end());
+        EspaceEtatHash.push_back(etat);
+        ValueHash.push_back(0);
+        ValueHashPrec.push_back(0);
+        SpeedHash.push_back(0);
+    }
+    // <=========== 2) Value Iteration sur la matrice/vecteur de proba des actions q(a) ===========>
+    cout << "==> DEBUT Value iteration sur les jobs" << endl;
+    while (true) {
+        iter++;
+        if(!(spanProbaMatrix(ValueHash,ValueHashPrec,epsVI) > epsVI) && iter>1) {
+            cout << "value: " << epsVI << " au bout de " << iter << " itérations" << endl;
+            break;
+        }
+        ValueHashPrec=ValueHash;
+        for (vector<vector<int> >::iterator it = EspaceEtatHash.begin(); it != EspaceEtatHash.end(); it++) {
+            double value=0;
+            for (int s = max(calcul_OA_espace_gen((*it)),0); s<=(*it)[(*it).size()-1];s++) {
+                value = cout_nrj((double)s,(double)maxS);
+                // Parcours des jobs possibles
+                for (unordered_map<size_t,vector<vector<int> > >::iterator itJob = JobArrivalHachProba.begin(); itJob!=JobArrivalHachProba.end(); itJob++) {
+                    ChangementEtatTravailRestantPlusieursJobs((*it),etatSuivant,s,itJob->second);
+                    // Trouver la position de letat suivant
+                    vector<vector<int> >::iterator itp = std::find (EspaceEtatHash.begin(), EspaceEtatHash.end(), etatSuivant);
+                    value += discfact * round(10.*ProbaJobArrival[itJob->first])/10. * ValueHashPrec[(int)distance(EspaceEtatHash.begin(), itp)];
+                }
+                ValeurPoss.push_back(value);
+            }
+            itMax = min_element(ValeurPoss.begin(), ValeurPoss.end());
+            ValueHash[(int)distance(EspaceEtatHash.begin(), it)] = *itMax;
+            SpeedHash[(int)distance(EspaceEtatHash.begin(), it)] = (double)distance(ValeurPoss.begin(),itMax) + (double)calcul_OA_espace_gen((*it));
+            ValeurPoss.clear();
+        }
+    }
+    cout << EspaceEtatHash.size() << " et Hash table: " << espaceEtat2.size() << endl;
+    cout << "State where the speed is different from OA policy speed" << endl;
+    
+    // @TODO recuperer les valeur interessante : JobArrivalHachProba, ProbaJobArrival pour chaque simulation. Avec matrix_job, on peut tracer qt-q
+    // @TODO comparer la valeur de Resjob vrai valeur AVEC la valeur apprise probaJob Arrival
+    ResJob;
+    
+    // @TODO test a nettoyer
+    
+    // Fusion des jobs identiques
+    vector<map<int, vector<Job> > >  FusionResJob = ResJob;
+    // Pour utiliser pair<int, int> comme clé de unordered_map
+    struct pair_hash {
+        std::size_t operator() (const std::pair<int, int>& p) const {
+            return std::hash<int>()(p.first) ^ std::hash<int>()(p.second << 1);
+        }
+    };
+    
+    for (auto& mapElem : FusionResJob) {
+            for (auto& [key, jobList] : mapElem) {
+                std::unordered_map<std::pair<int, int>, Job, pair_hash> fusionMap;
+
+                for (const auto& job : jobList) {
+                    std::pair<int, int> fusionKey = {job.taille, job.deadline};
+
+                    if (fusionMap.find(fusionKey) == fusionMap.end()) {
+                        fusionMap[fusionKey] = job;
+                    } else {
+                        fusionMap[fusionKey].arrival_rate += job.arrival_rate;
+                    }
+                }
+
+                // Remplacer l'ancienne liste par la nouvelle fusionnée
+                jobList.clear();
+                for (const auto& [key, mergedJob] : fusionMap) {
+                    jobList.push_back(mergedJob);
+                }
+            }
+        }
+    
+    
+//    unordered_map<size_t,vector<vector<int> > > JobArrivalHachProba;
+//    unordered_map<size_t,double> ProbaJobArrival,Nvisit; // @TODO question t ou nbre de visit ????? A verifier, dans le nouvel algo
+    //@TODO sur matrixJob map<int,vector<Job> > & matrix_job
+    vector<Job> test = matrix_job[0];
+    
+    vector<vector<double>> resultatApprentisssage;
+
+    for (const auto& [key, matrices] : JobArrivalHachProba) {
+        // Vérifier que la clé existe dans ProbaJobArrival
+        if (ProbaJobArrival.find(key) == ProbaJobArrival.end())
+            continue;
+
+        double proba = ProbaJobArrival.at(key);
+
+        for (const auto& vecInt : matrices) {
+            vector<double> ligne;
+            // Copier les int en double
+            for (int val : vecInt) {
+                ligne.push_back(static_cast<double>(val));
+            }
+            // Ajouter la probabilité à la fin
+            ligne.push_back(proba);
+
+            resultatApprentisssage.push_back(std::move(ligne));
+        }
+    }
+
+    vector<vector<double>> test_app = resultatApprentisssage;
+    
+    for (auto& res : test_app) {
+        if (res.size() < 3) continue;
+
+        int taille = static_cast<int>(res[0]);
+        int deadline = static_cast<int>(res[1]);
+
+        // Cherche tous les jobs avec cette taille et deadline
+        for (const auto& [key, jobs] : matrix_job) {
+            for (const auto& job : jobs) {
+                if (job.taille == taille && job.deadline == deadline) {
+                    res[2] -= job.arrival_rate;  // Soustraction cumulée
+                }
+            }
+        }
+    }
+    
+    std::vector<double> probaArrive;
+
+    for (const auto& ligne : test_app) {
+        if (ligne.size() >= 3) {
+            if (!(ligne[0] == 0 && ligne[1] == 0)) {
+                probaArrive.push_back(ligne[2]);
+            }
+        }
+    }
+
+    cout << "test " <<  probaArrive <<  endl;
+    // la norme 1, soit la norme des ecarts
+    double somme = 0;
+    for (double val : probaArrive) {
+        somme += std::fabs(val); // ou std::abs(val)
+    }
+    if (somme<0) {
+        cout << "ERROR" << endl;
+    }
+    double NormeUneIteration = somme; //*max_element(probaArrive.begin(), probaArrive.end());
+    cout << "span norme pour ecart entre vrai et appris : " << NormeUneIteration << endl;
+    probadiffApp.push_back(NormeUneIteration);
+    cout << endl;
+    return 0;
+}
