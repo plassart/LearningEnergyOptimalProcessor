@@ -3,9 +3,12 @@ library(ggplot2)
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost2.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000.txt")
+
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_100.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_200.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_1000.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_2000.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_10000.txt")
 
 
 # Convergence of P(a) towards P*(a)
@@ -133,7 +136,8 @@ dev.off()
 #### Sous format ggplot #### 
 pdf("OverconsumptionOAvsPLdetailed_barplot.pdf", width = 12, height = 6);
 # Tri pour barplot
-testGain<-test3Gain
+testGain<-overcostOAvsPl10000
+last_number <- as.numeric(sub(".*?(\\d+)$", "\\1", x))
 df_sorted <- data.frame(Index = seq_along(testGain),
                         Value = sort(testGain))
 
@@ -141,8 +145,8 @@ df_sorted <- data.frame(Index = seq_along(testGain),
 ggplot(df_sorted, aes(x = factor(Index), y = Value)) +
   geom_bar(stat = "identity", fill = "blue") +
   geom_hline(yintercept = mean(testGain), color = "red", linetype = "dashed", size = 1) +
-  annotate("text", x = 5, y = mean(testGain) + 1, label = paste("Mean =", round(mean(testGain), 2)), color = "red") +
-  labs(title = "Over-consumption of OA vs (PL)",
+  annotate("text", x = 40, y = mean(testGain) + 1.5, label = paste("Mean =", round(mean(testGain), 2)), color = "red") +
+  labs(title = paste("Over-consumption of OA vs (PL) after",last_number,"learning iterations for", length(overcostOAvsPl10000),"sets of jobs"),
        x = "Simulation Number (sorted)",
        y = "Over-consumption (%)") +
   theme_minimal() +
@@ -228,8 +232,8 @@ ggplot(df, aes(x = log_iter, y = ecart, group = iteration)) +
   # scale_y_continuous(breaks = seq(0, 0.35, by = 0.05)) +
   geom_segment(aes(x = -Inf, xend = log10(100) * 1.2, y = mean(overcostOAvsPl100), yend = mean(overcostOAvsPl100)),color = "red", linetype = "dashed") +
   geom_segment(aes(x = log10(100000) * 1.2, xend = +Inf, y = mean(overcostOAvsPl10000), yend = mean(overcostOAvsPl10000)),color = "red", linetype = "dashed") +
-  annotate("text", x = -Inf, y = mean(overcostOAvsPl100)+1.3,label = paste("Mean =", round(mean(overcostOAvsPl100), 1)),color = "red", hjust = -0.1, size = 3.5) +
-  annotate("text", x = log10(100000) * 1.2 + 0.25, y = mean(overcostOAvsPl100000)+1.3,label = paste("Mean =", round(mean(overcostOAvsPl100000), 1)),color = "red", hjust = -0.1, size = 3.5) +
+  annotate("text", x = -Inf, y = mean(overcostOAvsPl100)+1.3,label = paste("Mean =", round(mean(overcostOAvsPl100),1)),color = "red", hjust = -0.1, size = 3.5) +
+  annotate("text", x = log10(100000) * 1.2 + 0.15, y = mean(overcostOAvsPl100000)+1.3,label = paste("Mean =", round(mean(overcostOAvsPl100000), 1)),color = "red", hjust = -0.1, size = 3.5) +
   labs(x = "Learning period", y = expression("Over-consumption of OA vs (PL) (%)"))
 
 dev.off()

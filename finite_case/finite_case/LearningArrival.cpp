@@ -8,6 +8,7 @@
 
 #include "LearningArrival.hpp"
 #include "parserTraces.hpp"
+#include "config.hpp" 
 
 bool operator==(const Job& a, const Job& b) {
     return a.taille == b.taille && a.deadline == b.deadline;
@@ -434,8 +435,8 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
             i++;
         }
     }
-    cout << "cout_OA " << cout_OA_Online/(double)simu << "  et online " << cout_MDP_Online/(double)simu << endl;
-    cout << "% de différence, overcost de OA vs online, (Cout_OA - cout_online)/cout_online: " << (double)(cout_OA_Online - cout_MDP_Online)*100/(double)cout_MDP_Online<< endl;
+    LOG("cout_OA " << cout_OA_Online/(double)simu << "  et online " << cout_MDP_Online/(double)simu);
+    LOG("% de différence, overcost de OA vs online, (Cout_OA - cout_online)/cout_online: " << (double)(cout_OA_Online - cout_MDP_Online)*100/(double)cout_MDP_Online);
     
     vector<vector<double> > sortie;
     sortie.push_back(vitesse); sortie.push_back(vitesse_OA);
@@ -518,7 +519,7 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
     // @TODO creer en parallele lespace detat, ajout des espaces detats a chaque nouvelle arrivee
     // Pour chaque a => P(a), qui est amélioré à chaque pas d'iteration
     // P(a) = [JobArrivalHachProba, ProbaJobArrival] // Table de hachage avec la même clef boost::hash_value
-    cout << "==> DEBUT CREATION FUNCTION ARRIVAL PROBA" << endl;
+    LOG("==> DEBUT CREATION FUNCTION ARRIVAL PROBA");
     while (i < nbSimu) {
         deb = JobsList.begin()->first; // creation du job arrivee
         if (!trace) {
@@ -572,8 +573,7 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
             i+=1;
         }
     }
-    cout << "==> END CREATION FUNCTION ARRIVAL PROBA" << endl;
-    cout << endl;
+    LOG("==> END CREATION FUNCTION ARRIVAL PROBA");
         
     // <=========== Création de l'espace detat en fonction des arrivée / nettoyage des matrices/vecteurs ===========>
     vector<vector<double> > espace_detat_bis,espaceEtat2;
@@ -588,7 +588,7 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
             ++it; // Advance the iterator if not erased
         }
     }
-    cout << "Simplified state of arrival" << endl;
+    LOG("Simplified state of arrival");
     // Parcours l'ensemble des arrivées, regarde le max des sommes des c_i
     for (auto it = JobArrivalHachProba.begin(); it != JobArrivalHachProba.end(); it++) {
         int val = 0;
@@ -597,8 +597,8 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
         }
         if (val>maxtaille)
             maxtaille = val;
-        Affiche(it->second);
-        cout << "proba: " << ProbaJobArrival[it->first] << endl; cout << endl; // Si proba faible on la supprime
+        //        Affiche(it->second);
+        LOG("proba: " << ProbaJobArrival[it->first] << "\n"); // Si proba faible on la supprime
     }
     
     espaceEtat2 = creation_espace_detat(maxtaille,maxD,espace_detat_bis);
@@ -618,11 +618,11 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
         SpeedHash.push_back(0);
     }
     // <=========== 2) Value Iteration sur la matrice/vecteur de proba des actions q(a) ===========>
-    cout << "==> DEBUT Value iteration sur les jobs" << endl;
+    LOG("==> DEBUT Value iteration sur les jobs");
     while (true) {
         iter++;
         if(!(spanProbaMatrix(ValueHash,ValueHashPrec,epsVI) > epsVI) && iter>1) {
-            cout << "value: " << epsVI << " au bout de " << iter << " itérations" << endl;
+            LOG("value: " << epsVI << " au bout de " << iter << " itérations");
             break;
         }
         ValueHashPrec=ValueHash;
@@ -645,8 +645,8 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
             ValeurPoss.clear();
         }
     }
-    cout << EspaceEtatHash.size() << " et Hash table: " << espaceEtat2.size() << endl;
-    cout << "State where the speed is different from OA policy speed" << endl;
+    LOG(EspaceEtatHash.size() << " et Hash table: " << espaceEtat2.size());
+    LOG("State where the speed is different from OA policy speed");
     
     // @TODO recuperer les valeur interessante : JobArrivalHachProba, ProbaJobArrival pour chaque simulation. Avec matrix_job, on peut tracer qt-q
     // @TODO comparer la valeur de Resjob vrai valeur AVEC la valeur apprise probaJob Arrival
@@ -741,7 +741,7 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
         }
     }
 
-    cout << "test " <<  probaArrive <<  endl;
+    LOG("test " <<  probaArrive);
     // la norme 1, soit la norme des ecarts
     double somme = 0;
     for (double val : probaArrive) {
@@ -751,8 +751,7 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
         cout << "ERROR" << endl;
     }
     double NormeUneIteration = somme; //*max_element(probaArrive.begin(), probaArrive.end());
-    cout << "span norme pour ecart entre vrai et appris : " << NormeUneIteration << endl;
+    LOG("span norme pour ecart entre vrai et appris : " << NormeUneIteration);
     probadiffApp.push_back(NormeUneIteration);
-    cout << endl;
     return 0;
 }

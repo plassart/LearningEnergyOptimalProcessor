@@ -27,6 +27,7 @@
 #include "simulation_policyApplication.hpp"
 #include "LearningArrival.hpp"
 #include <fstream>
+#include "config.hpp"
 
 //using namespace boost::filesystem;
 
@@ -499,14 +500,15 @@ int main(int argc, const char * argv[]) {
 
     int graine = 123;
     double p0 = 0.01; // probabilité que aucun job narrive, 1-p0 = somme des probas des jobs tiré aléatoirement
-    int nbSetJobsSimuAvtNok = 10000;
+    int nbSetJobsSimuAvtNok = 100000;
     string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + ".txt";
     const char* filename = file_name.c_str();
     //    std::remove(filename);
     ofstream fichierPrR(filename, ios::app);
       
     for (int nbSimuAppPt = 0; nbSimuAppPt < nbSimuApprentissageProbaTransition.size(); nbSimuAppPt++) {
-
+        cout << nbSimuApprentissageProbaTransition[nbSimuAppPt] << endl;
+        
         map<int, vector<Job> > res_matrix_job;
         vector<vector<int> > proba_matrix, etat;
         vector<int> init; init.push_back(0);
@@ -681,17 +683,17 @@ int main(int argc, const char * argv[]) {
                     ResJob.push_back(matrix_job);
                     ResMaxDeadline.push_back(max_deadline);
                     ResMaxSize.push_back(max_size);
-                    cout << "========= " << nb_pas_iterationt << " ========" << endl;
+                    LOG("========= " << nb_pas_iterationt << " ========");
                 } else {
-                    cout << "NOK" << endl;
+                    LOG("NOK");
                 }
             }
         }
         for (int iT=0; iT<ResJob.size(); iT++) {
             for (map<int, vector<Job> >::iterator it_test = ResJob[iT].begin(); it_test != ResJob[iT].end(); it_test++) {
-                cout << "======= iteration: " << iT << endl;
+                LOG("======= iteration: " << iT);
                 for (int i=0; i<it_test->second.size(); i++)
-                    cout << "("  <<  it_test->second[i].taille << "," << it_test->second[i].deadline << ")  => " << it_test->second[i].arrival_rate << endl;
+                    LOG("("  <<  it_test->second[i].taille << "," << it_test->second[i].deadline << ")  => " << it_test->second[i].arrival_rate);
             }
         }
 
@@ -1894,7 +1896,7 @@ int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distributi
         sortie_testGeneral.push_back(sortie[2]);
         
         // @TODO retunr sortie (vitesse et vitesseOA) + qlearning et q
-        cout << "TODO" << endl;
+        LOG("TODO");
         //@DONE marche pour le cas non traces, verif sur le cas de JoS, sans table de hachage
         
         return 1;
@@ -1924,11 +1926,11 @@ int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distributi
         discount_factor = 1;
         for (int i=0; i<action_gen.size();i++) {
             if (action_gen_OA[i]!=0)
-                cout << endl;
+                LOG("");
             cout_OA += pow(discount_factor,i)*cout_nrj(action_gen_OA[i],max_speeds);
             cout_online += pow(discount_factor,i)*cout_nrj(action_gen[i],max_speeds);
         }
-        cout << "cout_OA " << cout_OA << "  et online " << cout_online << endl;
+        LOG("cout_OA " << cout_OA << "  et online " << cout_online);
         
         
         vector<double> EcartAvecOptimal2, EcartAvecOptimal3;
@@ -1953,8 +1955,8 @@ int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distributi
         //                
         //                QLearning_espace_compact_multiEtatsVisiter(EspaceEtat_MatrixProba,vitesse_gen_gen,VitesseGen_MatrixProb,espace_detat_init,espace_detat_bis2,EcartAvecOptimal3,valueVI0,nb_vitesses,generator,dis,discount_factor,max_deadline,max_size,max_period,matrix_job,nb_simulation_apprentissage,EnsembleVitesses,VitesseChoisie_TableHachage,Etat_TableHachage,NbrePassage_TableHachage,Energie_TableHachage_Specifique3,false,SortieValueNrjParIterationQlearning,ConvergenceRate);
         
-        cout << "VALUE Ql pour sum(pivi) et v(0)=> " << SortieValueNrjParIterationQlearning << endl;
-        cout << "taux de convergence pour letat 0: " << ConvergenceRate << endl;
+        LOG("VALUE Ql pour sum(pivi) et v(0)=> " << SortieValueNrjParIterationQlearning);
+        LOG("taux de convergence pour letat 0: " << ConvergenceRate);
         
         nb_simulation_apprentissage=10000;
         

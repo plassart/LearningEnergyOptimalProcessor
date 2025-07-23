@@ -9,6 +9,7 @@
 
 #include "backward_resolution.hpp"
 #include "parser.hpp"
+#include "config.hpp"
 #include <algorithm>
 #include <iterator>
 #include <list>
@@ -668,7 +669,7 @@ double calcul_vitesse_OA(vector<int> & nvel_etat_OA) {
     vector<double> pente;
     for (int i=0; i<nvel_etat_OA.size(); i++)
         pente.push_back((double)nvel_etat_OA[i]/(double)(i+1));
-    cout << "pente: " << pente << endl;
+    LOG("pente: " << pente);
     return ceil(*max_element(pente.begin(), pente.end()));
 }
 double calcul_vitesse_OAtrace(bool trace, vector<int> & nvel_etat_OA,map<int,int> & listeC) {

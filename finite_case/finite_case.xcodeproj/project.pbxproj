@@ -44,6 +44,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		928572C82E3110580009C914 /* config.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = config.hpp; sourceTree = "<group>"; };
 		D404A14A216397CD00E9121B /* simulation_policyApplication.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = simulation_policyApplication.cpp; sourceTree = "<group>"; };
 		D404A14B216397CD00E9121B /* simulation_policyApplication.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = simulation_policyApplication.hpp; sourceTree = "<group>"; };
 		D404A14D2163A10900E9121B /* print_functions.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = print_functions.cpp; sourceTree = "<group>"; };
@@ -112,6 +113,7 @@
 		D48E68A01EB8AFB5004FEFCA /* finite_case */ = {
 			isa = PBXGroup;
 			children = (
+				928572C82E3110580009C914 /* config.hpp */,
 				D48E68A11EB8AFB5004FEFCA /* main.cpp */,
 				D4B50F53247D5CA200CDF4C7 /* LearningArrival.cpp */,
 				D4B50F54247D5CA200CDF4C7 /* LearningArrival.hpp */,
