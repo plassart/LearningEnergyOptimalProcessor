@@ -1,6 +1,12 @@
+library(ggplot2)
+
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost2.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_200.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_1000.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_2000.txt")
+
 
 # Convergence of P(a) towards P*(a)
 pdf("ConvergencePL_boxplot.pdf", width = 12, height = 6);
@@ -170,22 +176,61 @@ dev.off()
 #   theme_minimal()
 
 #### Sous format ggplot - violin #### 
-pdf("OverconsumptionOAvsPL_violinGraph.pdf", width = 12, height = 6);
-# Création d'un data.frame
-df <- data.frame(OverConsumption = test1Gain)
-mean_val <- mean(test1Gain)
 
-# Violin plot
-ggplot(df, aes(x = "OA_vs_PL", y = OverConsumption)) +
-  geom_violin(fill = "skyblue", color = "darkblue", trim = FALSE) +
-  geom_boxplot(width = 0.1, fill = "white", outlier.color = "red", outlier.shape = 8) +
-  geom_hline(yintercept = mean(test1Gain), color = "red", linetype = "dashed", size = 1) +
-  annotate("text", x = 0.6, y = mean_val + 1.5, # Position un peu au-dessus de la moyenne
-           label = paste("Mean =", round(mean_val, 2)),
-           color = "red", size = 5, fontface = "bold", hjust=1) +
-  labs(title = "Violin Plot - Over-consumption of OA vs (PL)",
-       x = "Simulation Group",
-       y = "Over-consumption (%)") +
-  theme_minimal()
+
+# # Création d'un data.frame
+# df <- data.frame(OverConsumption = test1Gain)
+# mean_val <- mean(test1Gain)
+# 
+# # Violin plot
+# ggplot(df, aes(x = "OA_vs_PL", y = OverConsumption)) +
+#   geom_violin(fill = "skyblue", color = "darkblue", trim = FALSE) +
+#   geom_boxplot(width = 0.1, fill = "white", outlier.color = "red", outlier.shape = 8) +
+#   geom_hline(yintercept = mean(test1Gain), color = "red", linetype = "dashed", size = 1) +
+#   annotate("text", x = 0.6, y = mean_val + 1.5, # Position un peu au-dessus de la moyenne
+#            label = paste("Mean =", round(mean_val, 2)),
+#            color = "red", size = 5, fontface = "bold", hjust=1) +
+#   labs(title = "Violin Plot - Over-consumption of OA vs (PL)",
+#        x = "Simulation Group",
+#        y = "Over-consumption (%)") +
+#   theme_minimal()
+
+# testGain <- overcostOAvsPl100
+# df_violin <- data.frame(Value = testGain)
+# 
+# # Graphique Violin Plot
+# ggplot(df_violin, aes(x = "", y = Value)) +
+#   geom_violin(fill = "lightblue", color = "blue") +
+#   geom_boxplot(width = 0.1, fill = "white", outlier.color = "red") +
+#   geom_hline(yintercept = mean(testGain), color = "red", linetype = "dashed", size = 1) +
+#   annotate("text", x = 1.2, y = mean(testGain) + 1, 
+#            label = paste("Mean =", round(mean(testGain), 2)), 
+#            color = "red", hjust = 0) +
+#   labs(title = "Over-consumption of OA vs (PL)",
+#        x = "",
+#        y = "Over-consumption (%)") +
+#   theme_minimal()
+
+pdf("OverconsumptionOAvsPL_violinGraph.pdf", width = 12, height = 6);
+
+ecart <- c(overcostOAvsPl100, overcostOAvsPl1000, overcostOAvsPl1000, overcostOAvsPl10000)
+iter <- c(rep(100, length(overcostOAvsPl100)), rep(1000, length(overcostOAvsPl1000)), rep(10000, length(overcostOAvsPl1000)),rep(100000, length(overcostOAvsPl10000)))
+df <- data.frame(iteration = factor(iter, levels = c(100, 1000, 10000, 100000)), log_iter = log10(iter)*1.2, ecart = ecart)
+
+ggplot(df, aes(x = log_iter, y = ecart, group = iteration)) +
+  geom_violin(fill = "lightblue", color = "black", width = 1) +
+  stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
+  stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  # geom_vline(xintercept = log10(iter[1])-0.8, linetype = "dashed", color = "black") +  # ligne verticale
+  scale_x_continuous(breaks = log10(c(100, 1000, 10000, 100000))*1.2,
+                     labels = c("100", "1000", "10000", "100000")) +
+  # scale_y_continuous(breaks = seq(0, 0.35, by = 0.05)) +
+  geom_segment(aes(x = -Inf, xend = log10(100) * 1.2, y = mean(overcostOAvsPl100), yend = mean(overcostOAvsPl100)),color = "red", linetype = "dashed") +
+  geom_segment(aes(x = log10(100000) * 1.2, xend = +Inf, y = mean(overcostOAvsPl10000), yend = mean(overcostOAvsPl10000)),color = "red", linetype = "dashed") +
+  annotate("text", x = -Inf, y = mean(overcostOAvsPl100)+1.3,label = paste("Mean =", round(mean(overcostOAvsPl100), 1)),color = "red", hjust = -0.1, size = 3.5) +
+  annotate("text", x = log10(100000) * 1.2 + 0.25, y = mean(overcostOAvsPl100000)+1.3,label = paste("Mean =", round(mean(overcostOAvsPl100000), 1)),color = "red", hjust = -0.1, size = 3.5) +
+  labs(x = "Learning period", y = expression("Over-consumption of OA vs (PL) (%)"))
+
 dev.off()
 
