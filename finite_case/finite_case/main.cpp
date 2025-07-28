@@ -501,7 +501,7 @@ int main(int argc, const char * argv[]) {
     int graine = 123;
     double p0 = 0.01; // probabilité que aucun job narrive, 1-p0 = somme des probas des jobs tiré aléatoirement
     int nbSetJobsSimuAvtNok = 2000;
-    int nbJobMax = 5;
+    int nbJobMax = 4;
     string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + "_NbJobMax_" + std::to_string(nbJobMax) + "_NewRandomFunction.txt";
     const char* filename = file_name.c_str();
     
@@ -1182,7 +1182,7 @@ int RandomisatioMatrixJobp0(map<int, vector<Job> > & matrix_job, int & max_deadl
     map<int,vector<Job> >::iterator it;
     
     // Aleatoire entre 1 et 3 jobs
-    int min_jobsnb = 1, max_jobsnb = 5; // Avant cest 2
+    int min_jobsnb = 1, max_jobsnb = nbJobMax; // Avant cest 2
     
     int borneMinDeadline = 1, borneMinSize = 1;
     matrix_job.erase(matrix_job.begin(), matrix_job.end());

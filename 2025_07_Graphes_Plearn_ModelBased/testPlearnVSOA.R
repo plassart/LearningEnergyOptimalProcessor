@@ -12,7 +12,7 @@ source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000.txt")
 
-# test a priori pour 2 jobs max sauf si somme prona 0.7 pas atteint (ancienne fonction random )
+# Impact du nombre de set de jobs analyse / test a priori pour 2 jobs max sauf si somme prona 0.7 pas atteint (ancienne fonction random )
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_100.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_200.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_1000.txt")
@@ -32,6 +32,13 @@ source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction.txt")
 
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_200_NbJobMax_5_NewRandomFunction.txt")
+
+# test nbre jobs
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_4_NewRandomFunction.txt")
+
+
+
 
 # Convergence of P(a) towards P*(a)
 pdf("ConvergencePL_boxplot.pdf", width = 12, height = 6);
@@ -169,11 +176,12 @@ ggplot(df_sorted, aes(x = factor(Index), y = Value)) +
   geom_bar(stat = "identity", fill = "blue") +
   geom_hline(yintercept = mean(testGain), color = "red", linetype = "dashed", size = 1) +
   annotate("text", x = 40, y = mean(testGain) + 1.5, label = paste("Mean =", round(mean(testGain), 2)), color = "red") +
-  labs(title = paste("Over-consumption of OA vs (PL) after",last_number,"learning iterations for", length(overcostOAvsPl10000),"sets of jobs"),
-       x = "Simulation Number (sorted)",
-       y = "Over-consumption (%)") +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 0, size = 6))  # Lisibilité des numéros
+  labs(x = paste("Simulation Number for the",length(overcostOAvsPl10000),"set of jobs"),
+       y = "Over-consumption (%) of OA vs (PL)") +
+  scale_x_discrete(breaks = df_sorted$Index[seq(1, length(df_sorted$Index), by = 50)]) +
+  # title = paste("Over-consumption of OA vs (PL) after",last_number,"learning iterations for", length(overcostOAvsPl10000),"sets of jobs"),
+  theme_minimal() #+
+  # theme(axis.text.x = element_text(angle = 0, size = 6))  # Lisibilité des numéros
 
 dev.off()
 
@@ -203,6 +211,7 @@ ggplot(df, aes(x = log_iter, y = ecart, group = iteration)) +
 dev.off()
 
 ############# Impact de p0 sous graine 123, avec 5 jobs dont la somme des proba vaut 1-p0
+
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.100000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
 overcostOAvsPl10000_p0_0.100000 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.100000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
