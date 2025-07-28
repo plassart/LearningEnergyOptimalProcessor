@@ -45,7 +45,7 @@
 int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distribution<double> dis,int max_size, int max_deadline, int T, int max_speeds, int max_period, map<int, vector<Job> > matrix_job, map<int, vector<Job> > res_matrix_job,int sample, bool cas_reduit, int res_max_deadline,int reduction_deadline, int nb_pas_iteration,bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,map<int,int> & listeD, map<int,int> & listeC,int TimeStepArrivalDate, vector<vector<double> > & sortie_testGeneral, vector<map<int, vector<Job> > > ResJob, vector<double> & probadiffApp, int nbSimuApprentissageProbaTransition);
 int RandomisatioMatrixJob(map<int, vector<Job> > & matrix_job,int & max_deadline, int & max_size, int & maxViewDeadline, int & maxViewSize);
 int RandomisatioMatrixJob(map<int, vector<Job> > & matrix_job,int & max_deadline, int & max_size, int & max_viewdeadline, int & maxViewSize, mt19937 & generator,uniform_real_distribution<double> & dis, double p0);
-int RandomisatioMatrixJobp0(map<int, vector<Job> > & matrix_job,int & max_deadline, int & max_size, int & max_viewdeadline, int & maxViewSize, mt19937 & generator,uniform_real_distribution<double> & dis, double p0);
+int RandomisatioMatrixJobp0(map<int, vector<Job> > & matrix_job,int & max_deadline, int & max_size, int & max_viewdeadline, int & maxViewSize, mt19937 & generator,uniform_real_distribution<double> & dis, double p0, int nbJobMax);
 
 vector<bool> QlmeilleurOA;
 vector<map<int, vector<Job> > > Resultat_JobExecuter;
@@ -498,10 +498,11 @@ int main(int argc, const char * argv[]) {
     
     vector<int> nbSimuApprentissageProbaTransition = {100,1000,10000,100000}; // Nombre de pas d'apprentissage de la matrice de transition Pt (ou plutot les probas de job arrival)
 
-    int graine = 2;
+    int graine = 123;
     double p0 = 0.01; // probabilité que aucun job narrive, 1-p0 = somme des probas des jobs tiré aléatoirement
-    int nbSetJobsSimuAvtNok = 200;
-    string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + "NewRandomFunction.txt";
+    int nbSetJobsSimuAvtNok = 2000;
+    int nbJobMax = 5;
+    string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + "_NbJobMax_" + std::to_string(nbJobMax) + "_NewRandomFunction.txt";
     const char* filename = file_name.c_str();
     
     std::ofstream viderFichier(filename, std::ios::trunc);
@@ -681,7 +682,7 @@ int main(int argc, const char * argv[]) {
                 int maxViewDeadline = 1, maxViewSize = 1;
                 //TODO                mt19937 & generator,uniform_real_distribution<double> & dis, => TODO a rajouter
 //                RandomisatioMatrixJob(matrix_job, max_deadline, max_size, maxViewDeadline, maxViewSize, generator, dis, p0);
-                RandomisatioMatrixJobp0(matrix_job, max_deadline, max_size, maxViewDeadline, maxViewSize, generator, dis, p0);
+                RandomisatioMatrixJobp0(matrix_job, max_deadline, max_size, maxViewDeadline, maxViewSize, generator, dis, p0, nbJobMax);
                 if (maxViewDeadline==2 && maxViewSize>=2) { // @DONE Verif qu'il y a bien des choix à faire
                     ResJob.push_back(matrix_job);
                     ResMaxDeadline.push_back(max_deadline);
@@ -738,7 +739,7 @@ int main(int argc, const char * argv[]) {
     }
     fichierPrR.close();
 
-    
+    cout << "source(\"" << filename << "\")" << endl;
     cout << "Gain Apprentissage Matrice: " << GainMatriceProbabiliteApprise << endl;
     cout << "nbreIteration: " << nbreIterationMatriceProba << endl;
     
@@ -1154,9 +1155,6 @@ int RandomisatioMatrixJob(map<int, vector<Job> > & matrix_job,int & max_deadline
 
 // @TODO check if it is ok
 std::vector<double> generate_probabilities(int n, mt19937 & generator, uniform_real_distribution<double> & dis, double p0) {
-//    if (p0 >= 1.0 / (n + 1)) {
-//        throw std::invalid_argument("p0 must be less than 1/(n+1) to ensure all xᵢ > p0");
-//    }
 
 //    std::random_device rd;
 //    std::mt19937 gen(rd());
@@ -1178,14 +1176,15 @@ std::vector<double> generate_probabilities(int n, mt19937 & generator, uniform_r
     return x;
 }
 
-int RandomisatioMatrixJobp0(map<int, vector<Job> > & matrix_job, int & max_deadline, int & max_size, int & max_viewdeadline, int & maxViewSize, mt19937 & generator, uniform_real_distribution<double> & dis, double p0) {
+int RandomisatioMatrixJobp0(map<int, vector<Job> > & matrix_job, int & max_deadline, int & max_size, int & max_viewdeadline, int & maxViewSize, mt19937 & generator, uniform_real_distribution<double> & dis, double p0, int nbJobMax) {
     Job job_test;
     vector<Job> ens_job, reste_ens_job;
     map<int,vector<Job> >::iterator it;
+    
     // Aleatoire entre 1 et 3 jobs
-    int min_jobsnb = 1, max_jobsnb = 2; // Avant cest 2
-    int i=0, borneMinDeadline = 1, borneMinSize = 1;
-    double arrivalrateProvi,somme = 0;
+    int min_jobsnb = 1, max_jobsnb = 5; // Avant cest 2
+    
+    int borneMinDeadline = 1, borneMinSize = 1;
     matrix_job.erase(matrix_job.begin(), matrix_job.end());
         
     std::uniform_int_distribution<int> dist_jobs(min_jobsnb, max_jobsnb);
@@ -1193,16 +1192,17 @@ int RandomisatioMatrixJobp0(map<int, vector<Job> > & matrix_job, int & max_deadl
     int nbre_jobs = dist_jobs(generator);
     
     cout << "Nombre de jobs : " << nbre_jobs << endl;
+    
     // New version with p0, create all probability such that the sum is p0
     std::vector<double> probs = generate_probabilities(nbre_jobs, generator, dis, p0);
 
     std::cout << std::fixed << std::setprecision(8);
-    double sum = p0;
-//    for (double p : probs) {
-//        std::cout << p << " ";
-//        sum += p;
-//    }
-//    std::cout << "\nTotal sum: " << sum << std::endl;
+    //    double sum = p0;
+    //    for (double p : probs) {
+    //        std::cout << p << " ";
+    //        sum += p;
+    //    }
+    //    std::cout << "\nTotal sum: " << sum << std::endl;
     
     // parcous l'ensmble des probability et on leur associe uen taille et une deadline
     for (double p : probs) {
@@ -1222,7 +1222,7 @@ int RandomisatioMatrixJobp0(map<int, vector<Job> > & matrix_job, int & max_deadl
         max_size = max(max_size, job_test.taille);
         maxViewSize = max(maxViewSize, job_test.taille);
         
-//        cout << "affichage de job" << endl;
+        //        cout << "affichage de job" << endl;
         //        job_test.affiche();
     }
     return 0;

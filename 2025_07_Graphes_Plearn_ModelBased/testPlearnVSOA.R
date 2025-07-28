@@ -1,9 +1,18 @@
 library(ggplot2)
+library(scales)
+
+# Fonction pour charger une variable depuis un fichier .R dans un environnement temporaire
+charger_overcostOAvsPl10000 <- function(path) {
+  env <- new.env()
+  source(path, local = env)     # charge dans l'env isolé
+  return(env$overcostOAvsPl10000)               # retourne la variable 'bob'
+}
 
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost2.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000.txt")
 
+# test a priori pour 2 jobs max sauf si somme prona 0.7 pas atteint (ancienne fonction random )
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_100.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_200.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost123_p0_0.010000_nbSetJob_1000.txt")
@@ -20,7 +29,9 @@ source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.000100_nbSetJob_200NewRandomFunction.txt")
 
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_200NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction.txt")
 
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_200_NbJobMax_5_NewRandomFunction.txt")
 
 # Convergence of P(a) towards P*(a)
 pdf("ConvergencePL_boxplot.pdf", width = 12, height = 6);
@@ -144,7 +155,8 @@ axis(1, at=abs,labels=label, las=2, cex.axis=1, tck=-.01)
 # # box()
 dev.off()
 
-#### Sous format ggplot #### 
+############# Overconsumption of OA vs Pl detaille par set de jobs simule 
+
 pdf("OverconsumptionOAvsPLdetailed_barplot.pdf", width = 12, height = 6);
 # Tri pour barplot
 testGain<-overcostOAvsPl10000
@@ -164,6 +176,116 @@ ggplot(df_sorted, aes(x = factor(Index), y = Value)) +
   theme(axis.text.x = element_text(angle = 0, size = 6))  # Lisibilité des numéros
 
 dev.off()
+
+############# Impact de la periode dapprentissage 
+
+pdf("ImpactLearningperiod_OverconsumptionOAvsPL_violinGraph.pdf", width = 12, height = 6);
+
+ecart <- c(overcostOAvsPl100, overcostOAvsPl1000, overcostOAvsPl1000, overcostOAvsPl10000)
+iter <- c(rep(100, length(overcostOAvsPl100)), rep(1000, length(overcostOAvsPl1000)), rep(10000, length(overcostOAvsPl1000)),rep(100000, length(overcostOAvsPl10000)))
+df <- data.frame(iteration = factor(iter, levels = c(100, 1000, 10000, 100000)), log_iter = log10(iter)*1.2, ecart = ecart)
+
+ggplot(df, aes(x = log_iter, y = ecart, group = iteration)) +
+  geom_violin(fill = "lightblue", color = "black", width = 1) +
+  stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
+  stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  # geom_vline(xintercept = log10(iter[1])-0.8, linetype = "dashed", color = "black") +  # ligne verticale
+  scale_x_continuous(breaks = log10(c(100, 1000, 10000, 100000))*1.2,
+                     labels = c("100", "1000", "10000", "100000")) +
+  # scale_y_continuous(breaks = seq(0, 0.35, by = 0.05)) +
+  geom_segment(aes(x = -Inf, xend = log10(100) * 1.2, y = mean(overcostOAvsPl100), yend = mean(overcostOAvsPl100)),color = "red", linetype = "dashed") +
+  geom_segment(aes(x = log10(100000) * 1.2, xend = +Inf, y = mean(overcostOAvsPl10000), yend = mean(overcostOAvsPl10000)),color = "red", linetype = "dashed") +
+  annotate("text", x = -Inf, y = mean(overcostOAvsPl100)+1.3,label = paste(round(mean(overcostOAvsPl100),1),"%"),color = "red", hjust = -0.1, size = 3.5) +
+  annotate("text", x = log10(100000) * 1.2 + 0.15, y = mean(overcostOAvsPl100000)+1.3,label = paste(round(mean(overcostOAvsPl100000), 1),"%"),color = "red", hjust = -0.1, size = 3.5) +
+  labs(x = "Learning period", y = expression("Over-consumption of OA vs (PL) (%)"))
+
+dev.off()
+
+############# Impact de p0 sous graine 123, avec 5 jobs dont la somme des proba vaut 1-p0
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.100000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_0.100000 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.100000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_0.010000 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.001000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_0.001000 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.001000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.000100_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_0.000100 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.000100_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+ecartp0 <- c(overcostOAvsPl10000_p0_0.100000, overcostOAvsPl10000_p0_0.010000, overcostOAvsPl10000_p0_0.001000, overcostOAvsPl10000_p0_0.000100)
+
+pdf("Impactp0_OverconsumptionOAvsPL_violinGraph.pdf", width = 12, height = 6);
+
+ecartp0 <- c(overcostOAvsPl10000_p0_0.100000, overcostOAvsPl10000_p0_0.010000, overcostOAvsPl10000_p0_0.001000, overcostOAvsPl10000_p0_0.000100)
+p0_vals <- c(1e-1, 1e-2, 1e-3, 1e-4)
+# Créer un vecteur d’étiquettes répétées pour chaque valeur de p0
+p0_factor <- factor(rep(p0_vals, times = c( length(overcostOAvsPl10000_p0_0.100000), length(overcostOAvsPl10000_p0_0.010000), length(overcostOAvsPl10000_p0_0.001000), length(overcostOAvsPl10000_p0_0.000100))))
+# Data frame final
+df <- data.frame(ecartp0 = ecartp0,p0 = p0_factor)
+
+ymean = mean(overcostOAvsPl10000_p0_0.100000)
+ymean2 = mean(overcostOAvsPl10000_p0_0.000100)
+# Violin plot avec échelle log en abscisse
+ggplot(df, aes(x = p0, y = ecartp0)) +
+  geom_violin(fill = "lightblue", color="black", width =1) +
+  stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
+  stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
+  scale_y_continuous(name = "Over-consumption of OA vs (PL) (%)") +
+  scale_x_discrete(name = paste0("Probability of no jobs arrival ",expression(p[0])),
+                   labels = c("10^-1", "10^-2", "10^-3", "10^-4")) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  theme_minimal() +
+  annotate("segment", x = -Inf, xend = 1, y = ymean, yend = ymean, linetype = "dashed", color = "red") +
+  annotate("text", x = -Inf, y = ymean, label = paste0(round(ymean, 1), "%"), vjust = -0.5, hjust=0.02, size = 3.5, color = "red") +
+  annotate("segment", x = 4, xend = Inf, y = ymean2, yend = ymean2, linetype = "dashed", color = "red") +
+  annotate("text", x = Inf, y = ymean2, label = paste0(round(ymean2, 1), "%"), vjust = -0.5, hjust=1, size = 3.5, color = "red") +
+  theme_grey()
+  # ggtitle("Over-consumption of OA vs (PL) (%)") +
+  # theme(plot.title = element_text(hjust = 0.5))
+
+dev.off()
+
+############# IMPACT du nombre de jobs present
+
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_2.txt")
+overcostOAvsPl10000_p0_nbJobMax2 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_2.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_3.txt")
+overcostOAvsPl10000_p0_nbJobMax3 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_3.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_4.txt")
+overcostOAvsPl10000_p0_nbJobMax4 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_4.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_5.txt")
+overcostOAvsPl10000_p0_nbJobMax5 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_5.txt")
+
+pdf("ImpactNbreJobs_OverconsumptionOAvsPL_violinGraph.pdf", width = 12, height = 6);
+
+ecartp0 <- c(overcostOAvsPl10000_p0_nbJobMax2, overcostOAvsPl10000_p0_nbJobMax3, overcostOAvsPl10000_p0_nbJobMax4, overcostOAvsPl10000_p0_nbJobMax5)
+p0_vals <- c(2, 3, 4, 5)
+# Créer un vecteur d’étiquettes répétées pour chaque valeur de p0
+p0_factor <- factor(rep(p0_vals, times = c( length(overcostOAvsPl10000_p0_nbJobMax2), length(overcostOAvsPl10000_p0_nbJobMax3), length(overcostOAvsPl10000_p0_nbJobMax4), length(overcostOAvsPl10000_p0_nbJobMax5))))
+# Data frame final
+df <- data.frame(ecartp0 = ecartp0,p0 = p0_factor)
+
+ymean = mean(overcostOAvsPl10000_p0_nbJobMax2)
+ymean2 = mean(overcostOAvsPl10000_p0_nbJobMax5)
+# Violin plot avec échelle log en abscisse
+ggplot(df, aes(x = p0, y = ecartp0)) +
+  geom_violin(fill = "lightblue", color="black", width =1) +
+  stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
+  stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
+  scale_y_continuous(name = "Over-consumption of OA vs (PL) (%)") +
+  scale_x_discrete(name = paste0("Maximal number of jobs"),
+                   labels = c("2", "3", "4", "5")) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  theme_minimal() +
+  annotate("segment", x = -Inf, xend = 1, y = ymean, yend = ymean, linetype = "dashed", color = "red") +
+  annotate("text", x = -Inf, y = ymean, label = paste0(round(ymean, 1), "%"), vjust = -0.5, hjust=0.02, size = 3.5, color = "red") +
+  annotate("segment", x = 4, xend = Inf, y = ymean2, yend = ymean2, linetype = "dashed", color = "red") +
+  annotate("text", x = Inf, y = ymean2, label = paste0(round(ymean2, 1), "%"), vjust = -0.5, hjust=1, size = 3.5, color = "red") +
+  theme_grey()
+
+dev.off()
+
+
+
 
 
 # # Calcul des pourcentages
@@ -225,27 +347,3 @@ dev.off()
 #        x = "",
 #        y = "Over-consumption (%)") +
 #   theme_minimal()
-
-pdf("OverconsumptionOAvsPL_violinGraph.pdf", width = 12, height = 6);
-
-ecart <- c(overcostOAvsPl100, overcostOAvsPl1000, overcostOAvsPl1000, overcostOAvsPl10000)
-iter <- c(rep(100, length(overcostOAvsPl100)), rep(1000, length(overcostOAvsPl1000)), rep(10000, length(overcostOAvsPl1000)),rep(100000, length(overcostOAvsPl10000)))
-df <- data.frame(iteration = factor(iter, levels = c(100, 1000, 10000, 100000)), log_iter = log10(iter)*1.2, ecart = ecart)
-
-ggplot(df, aes(x = log_iter, y = ecart, group = iteration)) +
-  geom_violin(fill = "lightblue", color = "black", width = 1) +
-  stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
-  stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
-  geom_hline(yintercept = 0, linetype = "dashed") +
-  # geom_vline(xintercept = log10(iter[1])-0.8, linetype = "dashed", color = "black") +  # ligne verticale
-  scale_x_continuous(breaks = log10(c(100, 1000, 10000, 100000))*1.2,
-                     labels = c("100", "1000", "10000", "100000")) +
-  # scale_y_continuous(breaks = seq(0, 0.35, by = 0.05)) +
-  geom_segment(aes(x = -Inf, xend = log10(100) * 1.2, y = mean(overcostOAvsPl100), yend = mean(overcostOAvsPl100)),color = "red", linetype = "dashed") +
-  geom_segment(aes(x = log10(100000) * 1.2, xend = +Inf, y = mean(overcostOAvsPl10000), yend = mean(overcostOAvsPl10000)),color = "red", linetype = "dashed") +
-  annotate("text", x = -Inf, y = mean(overcostOAvsPl100)+1.3,label = paste("Mean =", round(mean(overcostOAvsPl100),1)),color = "red", hjust = -0.1, size = 3.5) +
-  annotate("text", x = log10(100000) * 1.2 + 0.15, y = mean(overcostOAvsPl100000)+1.3,label = paste("Mean =", round(mean(overcostOAvsPl100000), 1)),color = "red", hjust = -0.1, size = 3.5) +
-  labs(x = "Learning period", y = expression("Over-consumption of OA vs (PL) (%)"))
-
-dev.off()
-
