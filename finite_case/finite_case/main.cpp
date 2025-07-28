@@ -498,10 +498,10 @@ int main(int argc, const char * argv[]) {
     
     vector<int> nbSimuApprentissageProbaTransition = {100,1000,10000,100000}; // Nombre de pas d'apprentissage de la matrice de transition Pt (ou plutot les probas de job arrival)
 
-    int graine = 123;
+    int graine = 2;
     double p0 = 0.01; // probabilité que aucun job narrive, 1-p0 = somme des probas des jobs tiré aléatoirement
-    int nbSetJobsSimuAvtNok = 100000;
-    string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + ".txt";
+    int nbSetJobsSimuAvtNok = 200;
+    string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + ".txt";
     const char* filename = file_name.c_str();
     //    std::remove(filename);
     ofstream fichierPrR(filename, ios::app);
