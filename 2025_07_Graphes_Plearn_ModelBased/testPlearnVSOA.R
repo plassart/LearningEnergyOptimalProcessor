@@ -14,6 +14,14 @@ source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_200.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost2_p0_0.010000_nbSetJob_2000.txt")
 
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_200NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.100000_nbSetJob_200NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.001000_nbSetJob_200NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.000100_nbSetJob_200NewRandomFunction.txt")
+
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_200NewRandomFunction.txt")
+
+
 # Convergence of P(a) towards P*(a)
 pdf("ConvergencePL_boxplot.pdf", width = 12, height = 6);
 par(mar = c(5, 5, 4, 2))  # marges : bas, gauche, haut, droite

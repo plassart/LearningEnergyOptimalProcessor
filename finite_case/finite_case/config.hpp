@@ -8,7 +8,7 @@
 #ifndef CONFIG_HPP
 #define CONFIG_HPP
 
-#define DEBUG_MODE 0
+#define DEBUG_MODE 1
 
 #define LOG(x) do { if (DEBUG_MODE) std::cout << x << std::endl; } while (0)
 
