@@ -33,12 +33,6 @@ source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR
 
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_200_NbJobMax_5_NewRandomFunction.txt")
 
-# test nbre jobs
-source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
-source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_4_NewRandomFunction.txt")
-
-
-
 
 # Convergence of P(a) towards P*(a)
 pdf("ConvergencePL_boxplot.pdf", width = 12, height = 6);
@@ -255,6 +249,7 @@ dev.off()
 
 ############# IMPACT du nombre de jobs present
 
+# test nbre de jobs 200
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_2.txt")
 overcostOAvsPl10000_p0_nbJobMax2 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_2.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_3.txt")
@@ -264,30 +259,44 @@ overcostOAvsPl10000_p0_nbJobMax4 <- charger_overcostOAvsPl10000("/Users/plassars
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_5.txt")
 overcostOAvsPl10000_p0_nbJobMax5 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction_nbJobMax_5.txt")
 
+# test nbre jobs 2000
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_6_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_nbJobMax6 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_6_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_nbJobMax5 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_4_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_nbJobMax4 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_4_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_3_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_nbJobMax3 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_3_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_2_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_nbJobMax2 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_2_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_1_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_nbJobMax1 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_1_NewRandomFunction.txt")
+
 pdf("ImpactNbreJobs_OverconsumptionOAvsPL_violinGraph.pdf", width = 12, height = 6);
 
-ecartp0 <- c(overcostOAvsPl10000_p0_nbJobMax2, overcostOAvsPl10000_p0_nbJobMax3, overcostOAvsPl10000_p0_nbJobMax4, overcostOAvsPl10000_p0_nbJobMax5)
-p0_vals <- c(2, 3, 4, 5)
+ecartp0 <- c(overcostOAvsPl10000_p0_nbJobMax2, overcostOAvsPl10000_p0_nbJobMax3, overcostOAvsPl10000_p0_nbJobMax4, overcostOAvsPl10000_p0_nbJobMax5,overcostOAvsPl10000_p0_nbJobMax6)
+p0_vals <- c(2, 3, 4, 5, 6)
 # Créer un vecteur d’étiquettes répétées pour chaque valeur de p0
-p0_factor <- factor(rep(p0_vals, times = c( length(overcostOAvsPl10000_p0_nbJobMax2), length(overcostOAvsPl10000_p0_nbJobMax3), length(overcostOAvsPl10000_p0_nbJobMax4), length(overcostOAvsPl10000_p0_nbJobMax5))))
+p0_factor <- factor(rep(p0_vals, times = c( length(overcostOAvsPl10000_p0_nbJobMax2), length(overcostOAvsPl10000_p0_nbJobMax3), length(overcostOAvsPl10000_p0_nbJobMax4), length(overcostOAvsPl10000_p0_nbJobMax5), length(overcostOAvsPl10000_p0_nbJobMax6))))
 # Data frame final
 df <- data.frame(ecartp0 = ecartp0,p0 = p0_factor)
 
 ymean = mean(overcostOAvsPl10000_p0_nbJobMax2)
-ymean2 = mean(overcostOAvsPl10000_p0_nbJobMax5)
+ymean2 = mean(overcostOAvsPl10000_p0_nbJobMax6)
 # Violin plot avec échelle log en abscisse
 ggplot(df, aes(x = p0, y = ecartp0)) +
   geom_violin(fill = "lightblue", color="black", width =1) +
   stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
   stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
-  scale_y_continuous(name = "Over-consumption of OA vs (PL) (%)") +
+  scale_y_continuous(name = "Over-consumption of OA vs (L) (%)") +
   scale_x_discrete(name = paste0("Maximal number of jobs"),
-                   labels = c("2", "3", "4", "5")) +
+                   labels = c("2", "3", "4", "5", "6")) +
   geom_hline(yintercept = 0, linetype = "dashed") +
   theme_minimal() +
   annotate("segment", x = -Inf, xend = 1, y = ymean, yend = ymean, linetype = "dashed", color = "red") +
   annotate("text", x = -Inf, y = ymean, label = paste0(round(ymean, 1), "%"), vjust = -0.5, hjust=0.02, size = 3.5, color = "red") +
-  annotate("segment", x = 4, xend = Inf, y = ymean2, yend = ymean2, linetype = "dashed", color = "red") +
+  annotate("segment", x = 5, xend = Inf, y = ymean2, yend = ymean2, linetype = "dashed", color = "red") +
   annotate("text", x = Inf, y = ymean2, label = paste0(round(ymean2, 1), "%"), vjust = -0.5, hjust=1, size = 3.5, color = "red") +
   theme_grey()
 
