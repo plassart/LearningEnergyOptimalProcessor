@@ -499,7 +499,7 @@ int main(int argc, const char * argv[]) {
     vector<int> nbSimuApprentissageProbaTransition = {100,1000,10000,100000}; // Nombre de pas d'apprentissage de la matrice de transition Pt (ou plutot les probas de job arrival)
 
     int graine = 123;
-    double p0 = 0.3; // probabilité que aucun job narrive, 1-p0 = somme des probas des jobs tiré aléatoirement
+    double p0 = 0.2; // probabilité que aucun job narrive, 1-p0 = somme des probas des jobs tiré aléatoirement
     int nbSetJobsSimuAvtNok = 2000;
     int nbJobMax = 5;
     string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + "_NbJobMax_" + std::to_string(nbJobMax) + "_NewRandomFunction.txt";

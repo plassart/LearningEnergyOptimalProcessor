@@ -31,11 +31,12 @@ source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_200NewRandomFunction.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_200NewRandomFunction.txt")
 
-source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_200_NbJobMax_5_NewRandomFunction.txt")
-
+# Choisi pour les simulations
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
 
 # Convergence of P(a) towards P*(a)
 pdf("ConvergencePL_boxplot.pdf", width = 12, height = 6);
+
 par(mar = c(5, 5, 4, 2))  # marges : bas, gauche, haut, droite
 nbrIter<-c(100,1000,10000,100000)
 nbrIter<-log10(nbrIter)
@@ -52,27 +53,39 @@ lines(c(mean(ecartPlearnPstar100),mean(ecartPlearnPstar1000),mean(ecartPlearnPst
 # segments(0,mean(ecartPlearnPstar10000),nbrIter[5],mean(ecartPlearnPstar10000),col="red",lty=3)
 # axis(2, at=mean(ecartPlearnPstar10000),labels="1.1",col.axis="red", las=2, cex.axis=1.2, tck=-.01)
 abline(h=0,lty=3)
+
 dev.off()
 
-# test ggplot pour passer a la representation violin #### 
-# creation du dataframe pour ggplot; 
+############ CONVERGENCE PL avec violin graphe - test ggplot pour passer a la representation violin #### 
 pdf("ConvergencePL_violin.pdf", width = 12, height = 6);
+
+# ecart <- c(ecartPlearnPstar100, ecartPlearnPstar1000, ecartPlearnPstar10000, ecartPlearnPstar100000)
+# iter <- c(rep(100, length(ecartPlearnPstar100)), rep(1000, length(ecartPlearnPstar1000)), rep(10000, length(ecartPlearnPstar10000)),rep(100000, length(ecartPlearnPstar100000)))
+# df <- data.frame(iteration = factor(iter, levels = c(100, 1000, 10000, 100000)), log_iter = log10(iter), ecart = ecart)
 ecart <- c(ecartPlearnPstar100, ecartPlearnPstar1000, ecartPlearnPstar10000, ecartPlearnPstar100000)
-iter <- c(rep(100, length(ecartPlearnPstar100)), rep(1000, length(ecartPlearnPstar1000)), rep(10000, length(ecartPlearnPstar10000)),rep(100000, length(ecartPlearnPstar100000)))
-df <- data.frame(iteration = factor(iter, levels = c(100, 1000, 10000, 100000)), log_iter = log10(iter), ecart = ecart)
+p0_vals <- c(1, 2, 5, 10)
+iter <- factor(rep(p0_vals, times = c( length(ecartPlearnPstar100), length(ecartPlearnPstar1000), length(ecartPlearnPstar10000), length(ecartPlearnPstar100000))))
+# Data frame final
+df <- data.frame(ecart = ecart,iter = iter)
 
-library(ggplot2)
+ymean = mean(ecartPlearnPstar100)
+ymean2 = mean(ecartPlearnPstar100000)
 
-ggplot(df, aes(x = log_iter, y = ecart, group = iteration)) +
-  geom_violin(fill = "lightblue", color = "black", width = 1) +
+ggplot(df, aes(x = iter, y = ecart)) +
+  geom_violin(fill = "lightblue", color = "black", width = 1.5) +
   stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
   stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
   geom_hline(yintercept = 0, linetype = "dashed") +
   # geom_vline(xintercept = log10(iter[1])-0.8, linetype = "dashed", color = "black") +  # ligne verticale
-  scale_x_continuous(breaks = log10(c(100, 1000, 10000, 100000)),
-                     labels = c("100", "1000", "10000", "100000")) +
-  scale_y_continuous(breaks = seq(0, 0.35, by = 0.05)) +
-  labs(x = "Learning period", y = expression(paste("Learning error: ", bgroup("||",q[t]-q,"||")[1])))
+  scale_x_discrete(labels = c("10^2", "10^3", "10^4", "10^5")) +
+  scale_y_continuous(breaks = seq(0, 0.7, by = 0.1)) +
+  labs(x = "Learning period", y = expression(paste("Learning error ", bgroup("||",q[t]-q,"||")[1]))) +
+  annotate("segment", x = -Inf, xend = 1, y = ymean, yend = ymean, linetype = "dashed", color = "red") +
+  annotate("text", x = -Inf, y = ymean, label = paste0(round(ymean, 3), "%"), vjust = -0.5, hjust=-0.1, size = 3.5, color = "red") +
+  annotate("segment", x = 4, xend = Inf, y = ymean2, yend = ymean2, linetype = "dashed", color = "red") +
+  annotate("text", x = Inf, y = ymean2, label = paste0(round(ymean2, 3), "%"), vjust = -0.5, hjust=1, size = 3.5, color = "red") +
+  theme_grey()
+
 dev.off()
 
 ####### Overconsumption of OA vs Learning of Pmatrix  #### 
@@ -169,12 +182,12 @@ df_sorted <- data.frame(Index = seq_along(testGain),
 ggplot(df_sorted, aes(x = factor(Index), y = Value)) +
   geom_bar(stat = "identity", fill = "blue") +
   geom_hline(yintercept = mean(testGain), color = "red", linetype = "dashed", size = 1) +
-  annotate("text", x = 40, y = mean(testGain) + 1.5, label = paste("Mean =", round(mean(testGain), 2)), color = "red") +
+  annotate("text", x = 45, y = mean(testGain) + 1.5, label = paste("Mean =", round(mean(testGain), 2)), color = "red") +
   labs(x = paste("Simulation Number for the",length(overcostOAvsPl10000),"set of jobs"),
-       y = "Over-consumption (%) of OA vs (PL)") +
+       y = "Over-consumption (%) of OA vs (L)") +
   scale_x_discrete(breaks = df_sorted$Index[seq(1, length(df_sorted$Index), by = 50)]) +
-  # title = paste("Over-consumption of OA vs (PL) after",last_number,"learning iterations for", length(overcostOAvsPl10000),"sets of jobs"),
-  theme_minimal() #+
+  # title = paste("Over-consumption of OA vs (L) after",last_number,"learning iterations for", length(overcostOAvsPl10000),"sets of jobs"),
+  theme_grey() #+
   # theme(axis.text.x = element_text(angle = 0, size = 6))  # Lisibilité des numéros
 
 dev.off()
@@ -194,22 +207,27 @@ ggplot(df, aes(x = log_iter, y = ecart, group = iteration)) +
   geom_hline(yintercept = 0, linetype = "dashed") +
   # geom_vline(xintercept = log10(iter[1])-0.8, linetype = "dashed", color = "black") +  # ligne verticale
   scale_x_continuous(breaks = log10(c(100, 1000, 10000, 100000))*1.2,
-                     labels = c("100", "1000", "10000", "100000")) +
+                     labels = c("10^2", "10^3", "10^4", "10^5")) +
   # scale_y_continuous(breaks = seq(0, 0.35, by = 0.05)) +
   geom_segment(aes(x = -Inf, xend = log10(100) * 1.2, y = mean(overcostOAvsPl100), yend = mean(overcostOAvsPl100)),color = "red", linetype = "dashed") +
   geom_segment(aes(x = log10(100000) * 1.2, xend = +Inf, y = mean(overcostOAvsPl10000), yend = mean(overcostOAvsPl10000)),color = "red", linetype = "dashed") +
-  annotate("text", x = -Inf, y = mean(overcostOAvsPl100)+1.3,label = paste(round(mean(overcostOAvsPl100),1),"%"),color = "red", hjust = -0.1, size = 3.5) +
-  annotate("text", x = log10(100000) * 1.2 + 0.15, y = mean(overcostOAvsPl100000)+1.3,label = paste(round(mean(overcostOAvsPl100000), 1),"%"),color = "red", hjust = -0.1, size = 3.5) +
-  labs(x = "Learning period", y = expression("Over-consumption of OA vs (PL) (%)"))
+  annotate("text", x = -Inf, y = mean(overcostOAvsPl100)+1.3,label = paste(round(mean(overcostOAvsPl100),2),"%"),color = "red", hjust = -0.1, size = 3.5) +
+  annotate("text", x = log10(100000) * 1.2 + 0.15, y = mean(overcostOAvsPl100000)+1.3,label = paste(round(mean(overcostOAvsPl100000), 2),"%"),color = "red", hjust = -0.1, size = 3.5) +
+  labs(x = "Learning period", y = expression("Over-consumption of OA vs (L) (%)"))
 
 dev.off()
 
 ############# Impact de p0 sous graine 123, avec 5 jobs dont la somme des proba vaut 1-p0
 
+# TODO a tester
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.300000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_0.300000 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.300000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.200000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_0.200000 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.200000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.100000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
 overcostOAvsPl10000_p0_0.100000 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.100000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
-source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
-overcostOAvsPl10000_p0_0.010000 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_2_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
+overcostOAvsPl10000_p0_0.010000 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.010000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.001000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
 overcostOAvsPl10000_p0_0.001000 <- charger_overcostOAvsPl10000("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.001000_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
 source("/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_123_p0_0.000100_nbSetJob_2000_NbJobMax_5_NewRandomFunction.txt")
@@ -218,23 +236,23 @@ ecartp0 <- c(overcostOAvsPl10000_p0_0.100000, overcostOAvsPl10000_p0_0.010000, o
 
 pdf("Impactp0_OverconsumptionOAvsPL_violinGraph.pdf", width = 12, height = 6);
 
-ecartp0 <- c(overcostOAvsPl10000_p0_0.100000, overcostOAvsPl10000_p0_0.010000, overcostOAvsPl10000_p0_0.001000, overcostOAvsPl10000_p0_0.000100)
-p0_vals <- c(1e-1, 1e-2, 1e-3, 1e-4)
+ecartp0 <- c(overcostOAvsPl10000_p0_0.300000,overcostOAvsPl10000_p0_0.200000,overcostOAvsPl10000_p0_0.100000, overcostOAvsPl10000_p0_0.010000, overcostOAvsPl10000_p0_0.001000, overcostOAvsPl10000_p0_0.000100)
+p0_vals <- c(1,2,3,4,5,6)
 # Créer un vecteur d’étiquettes répétées pour chaque valeur de p0
-p0_factor <- factor(rep(p0_vals, times = c( length(overcostOAvsPl10000_p0_0.100000), length(overcostOAvsPl10000_p0_0.010000), length(overcostOAvsPl10000_p0_0.001000), length(overcostOAvsPl10000_p0_0.000100))))
+p0_factor <- factor(rep(p0_vals, times = c( length(overcostOAvsPl10000_p0_0.300000),length(overcostOAvsPl10000_p0_0.200000),length(overcostOAvsPl10000_p0_0.100000), length(overcostOAvsPl10000_p0_0.010000), length(overcostOAvsPl10000_p0_0.001000), length(overcostOAvsPl10000_p0_0.000100))))
 # Data frame final
 df <- data.frame(ecartp0 = ecartp0,p0 = p0_factor)
 
-ymean = mean(overcostOAvsPl10000_p0_0.100000)
+ymean = mean(overcostOAvsPl10000_p0_0.300000)
 ymean2 = mean(overcostOAvsPl10000_p0_0.000100)
 # Violin plot avec échelle log en abscisse
 ggplot(df, aes(x = p0, y = ecartp0)) +
-  geom_violin(fill = "lightblue", color="black", width =1) +
+  geom_violin(fill = "lightblue", color="black", width = 0.5) +
   stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
   stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
-  scale_y_continuous(name = "Over-consumption of OA vs (PL) (%)") +
+  scale_y_continuous(name = "Over-consumption of OA vs (L) (%)") +
   scale_x_discrete(name = paste0("Probability of no jobs arrival ",expression(p[0])),
-                   labels = c("10^-1", "10^-2", "10^-3", "10^-4")) +
+                   labels = c("0.3", "0.2", "0.1", expression(10^{-2}), expression(10^{-3}), expression(10^{-4}))) +
   geom_hline(yintercept = 0, linetype = "dashed") +
   theme_minimal() +
   annotate("segment", x = -Inf, xend = 1, y = ymean, yend = ymean, linetype = "dashed", color = "red") +
@@ -286,7 +304,7 @@ ymean = mean(overcostOAvsPl10000_p0_nbJobMax2)
 ymean2 = mean(overcostOAvsPl10000_p0_nbJobMax6)
 # Violin plot avec échelle log en abscisse
 ggplot(df, aes(x = p0, y = ecartp0)) +
-  geom_violin(fill = "lightblue", color="black", width =1) +
+  geom_violin(fill = "lightblue", color="black", width = 1.3) +
   stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
   stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
   scale_y_continuous(name = "Over-consumption of OA vs (L) (%)") +
