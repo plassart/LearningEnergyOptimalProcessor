@@ -77,7 +77,7 @@ ggplot(df, aes(x = iter, y = ecart)) +
   stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
   geom_hline(yintercept = 0, linetype = "dashed") +
   # geom_vline(xintercept = log10(iter[1])-0.8, linetype = "dashed", color = "black") +  # ligne verticale
-  scale_x_discrete(labels = c("10^2", "10^3", "10^4", "10^5")) +
+  scale_x_discrete(labels = c(expression(10^{2}), expression(10^{3}), expression(10^{4}), expression(10^{5}))) +
   scale_y_continuous(breaks = seq(0, 0.7, by = 0.1)) +
   labs(x = "Learning period", y = expression(paste("Learning error ", bgroup("||",q[t]-q,"||")[1]))) +
   annotate("segment", x = -Inf, xend = 1, y = ymean, yend = ymean, linetype = "dashed", color = "red") +
@@ -207,7 +207,7 @@ ggplot(df, aes(x = log_iter, y = ecart, group = iteration)) +
   geom_hline(yintercept = 0, linetype = "dashed") +
   # geom_vline(xintercept = log10(iter[1])-0.8, linetype = "dashed", color = "black") +  # ligne verticale
   scale_x_continuous(breaks = log10(c(100, 1000, 10000, 100000))*1.2,
-                     labels = c("10^2", "10^3", "10^4", "10^5")) +
+                     labels = c(expression(10^2), expression(10^3),expression(10^4),expression(10^5))) +
   # scale_y_continuous(breaks = seq(0, 0.35, by = 0.05)) +
   geom_segment(aes(x = -Inf, xend = log10(100) * 1.2, y = mean(overcostOAvsPl100), yend = mean(overcostOAvsPl100)),color = "red", linetype = "dashed") +
   geom_segment(aes(x = log10(100000) * 1.2, xend = +Inf, y = mean(overcostOAvsPl10000), yend = mean(overcostOAvsPl10000)),color = "red", linetype = "dashed") +
