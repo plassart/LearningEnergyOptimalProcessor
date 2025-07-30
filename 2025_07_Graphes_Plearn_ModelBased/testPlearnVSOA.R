@@ -313,7 +313,7 @@ ggplot(df, aes(x = p0, y = ecartp0)) +
   geom_hline(yintercept = 0, linetype = "dashed") +
   theme_minimal() +
   annotate("segment", x = -Inf, xend = 1, y = ymean, yend = ymean, linetype = "dashed", color = "red") +
-  annotate("text", x = -Inf, y = ymean, label = paste0(round(ymean, 1), "%"), vjust = -0.5, hjust=0.02, size = 3.5, color = "red") +
+  annotate("text", x = -Inf, y = ymean, label = paste0(round(ymean, 1), "%"), vjust = -0.5, hjust=-0.2, size = 3.5, color = "red") +
   annotate("segment", x = 5, xend = Inf, y = ymean2, yend = ymean2, linetype = "dashed", color = "red") +
   annotate("text", x = Inf, y = ymean2, label = paste0(round(ymean2, 1), "%"), vjust = -0.5, hjust=1, size = 3.5, color = "red") +
   theme_grey()
