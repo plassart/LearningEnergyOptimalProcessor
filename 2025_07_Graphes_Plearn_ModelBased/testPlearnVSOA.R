@@ -112,7 +112,7 @@ nbrIter<-c(100,1000,10000,100000)
 nbrIter<-log10(nbrIter)
 par(mar = c(5, 4, 4, 4))  # marges : bas, gauche, haut, droite
 # comparaison convergence
-plot(1,xlim=c(nbrIter[1]-0.3,nbrIter[4]+0.2),ylim=c(0,40),type="n",xaxt="n",ylab="Over-cost (%) of (OA) vs (L)",xlab="Learning period") 
+plot(1,xlim=c(nbrIter[1]-0.3,nbrIter[4]+0.2),ylim=c(0,40),type="n",xaxt="n",ylab="Over-consumption (%) of (OA) vs (L)",xlab="Learning period") 
 boxplot(test1Gain,test2Gain,test3Gain,test4Gain,at=nbrIter,add=T, yaxt="n",names=c("100","1000","10000","100000"),boxwex=0.2)
 points(nbrIter[1],mean(test1Gain),lty=3,col="red",pch=19)
 points(nbrIter[2],mean(test2Gain),lty=3,col="red",pch=19)
@@ -184,7 +184,7 @@ ggplot(df_sorted, aes(x = factor(Index), y = Value)) +
   geom_hline(yintercept = mean(testGain), color = "red", linetype = "dashed", size = 1) +
   annotate("text", x = 45, y = mean(testGain) + 1.5, label = paste("Mean =", round(mean(testGain), 2)), color = "red") +
   labs(x = paste("Simulation Number for the",length(overcostOAvsPl10000),"set of jobs"),
-       y = "Over-consumption (%) of OA vs (L)") +
+       y = "Over-consumption (%) of (OA) vs (L)") +
   scale_x_discrete(breaks = df_sorted$Index[seq(1, length(df_sorted$Index), by = 50)]) +
   # title = paste("Over-consumption of OA vs (L) after",last_number,"learning iterations for", length(overcostOAvsPl10000),"sets of jobs"),
   theme_grey() #+
@@ -213,7 +213,7 @@ ggplot(df, aes(x = log_iter, y = ecart, group = iteration)) +
   geom_segment(aes(x = log10(100000) * 1.2, xend = +Inf, y = mean(overcostOAvsPl10000), yend = mean(overcostOAvsPl10000)),color = "red", linetype = "dashed") +
   annotate("text", x = -Inf, y = mean(overcostOAvsPl100)+1.3,label = paste(round(mean(overcostOAvsPl100),2),"%"),color = "red", hjust = -0.1, size = 3.5) +
   annotate("text", x = log10(100000) * 1.2 + 0.15, y = mean(overcostOAvsPl100000)+1.3,label = paste(round(mean(overcostOAvsPl100000), 2),"%"),color = "red", hjust = -0.1, size = 3.5) +
-  labs(x = "Learning period", y = expression("Over-consumption of OA vs (L) (%)"))
+  labs(x = "Learning period", y = expression("Over-consumption of (OA)() vs (L) (%)"))
 
 dev.off()
 
@@ -250,7 +250,7 @@ ggplot(df, aes(x = p0, y = ecartp0)) +
   geom_violin(fill = "lightblue", color="black", width = 0.5) +
   stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
   stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
-  scale_y_continuous(name = "Over-consumption of OA vs (L) (%)") +
+  scale_y_continuous(name = "Over-consumption of (OA) vs (L) (%)") +
   scale_x_discrete(name = paste0("Probability of no jobs arrival ",expression(p[0])),
                    labels = c("0.3", "0.2", "0.1", expression(10^{-2}), expression(10^{-3}), expression(10^{-4}))) +
   geom_hline(yintercept = 0, linetype = "dashed") +
@@ -307,7 +307,7 @@ ggplot(df, aes(x = p0, y = ecartp0)) +
   geom_violin(fill = "lightblue", color="black", width = 1.3) +
   stat_summary(fun = mean, geom = "point", color = "red", size = 2) +
   stat_summary(fun = mean, geom = "line", aes(group = 1), color = "red") +
-  scale_y_continuous(name = "Over-consumption of OA vs (L) (%)") +
+  scale_y_continuous(name = "Over-consumption of (OA) vs (L) (%)") +
   scale_x_discrete(name = paste0("Maximal number of jobs"),
                    labels = c("2", "3", "4", "5", "6")) +
   geom_hline(yintercept = 0, linetype = "dashed") +
@@ -316,7 +316,16 @@ ggplot(df, aes(x = p0, y = ecartp0)) +
   annotate("text", x = -Inf, y = ymean, label = paste0(round(ymean, 1), "%"), vjust = -0.5, hjust=-0.2, size = 3.5, color = "red") +
   annotate("segment", x = 5, xend = Inf, y = ymean2, yend = ymean2, linetype = "dashed", color = "red") +
   annotate("text", x = Inf, y = ymean2, label = paste0(round(ymean2, 1), "%"), vjust = -0.5, hjust=1, size = 3.5, color = "red") +
-  theme_grey()
+  # theme_grey()
+  theme(
+  panel.background = element_rect(fill = "transparent", color = NA),  # transparent plot bg
+  plot.background = element_rect(fill = "transparent", color = NA),   # transparent full bg
+  panel.grid.major = element_line(color = "grey"),  # major grid lines black
+  panel.grid.minor = element_line(color = "grey"),  # minor grid lines black
+  axis.line = element_line(color = "black"),         # axis lines black
+  axis.ticks = element_line(color = "black"),        # axis ticks black
+  text = element_text(color = "black")               # text color black
+)
 
 dev.off()
 
