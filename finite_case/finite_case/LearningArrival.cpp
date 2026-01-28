@@ -334,16 +334,16 @@ int CalculEtatOA(vector<vector<int> > & EcheanceTailleOA,map<int,int> & listeD, 
 }
 
 // Traces, Simulation à partir de Choixvitesse[etatReduit]=vitesse, Applique OA et MDP sur la vrai trace
-vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_distribution<double> dis, map<int,vector<Job> > & matrix_job, vector<vector<int> > & espace_detat_init,int T,int maxD,int maxP,int maxS,vector<double> & choixVitesse, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,map<int,int> & listeD, map<int,int> & listeC, int TimeStepArrivalDate) {
-    int vitessecouranteMDP,vitessecouranteOA; //int fin = T-max_deadline;
-    vector<double> proba,d_value(maxD,0),vitesse_OA,vitesse,nvel_etat,nvel_etat_res,nvel_etat_OA;
+vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_distribution<double> dis, map<int,vector<Job> > & matrix_job, vector<vector<int> > & espace_detat_init, vector<vector<double> > & espaceVI, int T,int maxD,int maxP,int maxS,vector<double> & choixVitesse, vector<vector<vector<double> > > & sortie_VI, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,map<int,int> & listeD, map<int,int> & listeC, int TimeStepArrivalDate, vector<vector<int> > & EspaceEtatHashOPT, vector<double> & ValueHashOPT, vector<double> & SpeedHashOPT) {
+    int vitessecouranteMDP,vitessecouranteOA, vitessecouranteMDPOPT; //int fin = T-max_deadline;
+    vector<double> proba,d_value(maxD,0),vitesse_OA,vitesse,vitesse_MDPOPT,nvel_etat,nvel_etat_res,nvel_etat_OA;
     vector<double>::iterator it;
     vector<vector<int> >::iterator it2; //it_OA
     vector<int> SizeRealJobsOA,SizeRealJobs,DeadlineJobs,DeadlineJobsOA,JobArrive;
-    vector<vector<int> > EcheanceTailleMDP,EcheanceTailleMDPReduce,EcheanceTailleMDPReduceInter,EcheanceTailleOA; // (Echeance,Tailles)
+    vector<vector<int> > EcheanceTailleMDP,EcheanceTailleMDPReduce,EcheanceTailleMDPReduceInter,EcheanceTailleOA, EcheanceTailleMDPOPT; // (Echeance,Tailles)
     vector<vector<int> > job_arrive, output;
-    double totvitesseOA=0,totvitesseMDP=0;
-    double cout_OA_Online=0, cout_MDP_Online=0;
+    double totvitesseOA=0,totvitesseMDP=0,totvitesseMDPOPT=0;
+    double cout_OA_Online=0, cout_MDP_Online=0, cout_MDPOPT_Online=0;
     
     int ratelearningtime = (double)20/100;
     
@@ -388,7 +388,7 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
         // CAS MDP, shift 1 for deadlines, add new job
         // ShiftAjout(EcheanceTailleMDP,taille,deadline);
         ShiftAjoutMultiJob(EcheanceTailleMDP,job_arrive,listeD);
-        
+
         // Gather identical D -> associate C // (c,d) => (creduce, dreduce) // (creduce,dreduce) => state sous forme d'escalier
         vector<int> EtatMDP;
         CalculEtatMDP(EcheanceTailleMDP,listeD,listeC,maxD, EtatMDP);
@@ -424,10 +424,57 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
         ApplicationVitesse(trace,EcheanceTailleOA,vitessecouranteOA,listeC,listeD);
         vitesse_OA.push_back(vitessecouranteOA);
 
+        // @TODO cas optimal ??? TODO recuperation d'un VI precalculer ??
+        // @TODO je dois creer un etat intitial opt et une etat et une vitesse courante opt qui est differente de celle de MDP
+//        cout << "TODO OPTIMAL ??" << endl;
+        
+        // Cas MDP OPTIMAL
+        ShiftAjoutMultiJob(EcheanceTailleMDPOPT,job_arrive,listeD);
+
+        vector<int> EtatMDPOPT;
+        CalculEtatMDP(EcheanceTailleMDPOPT,listeD,listeC,maxD,EtatMDPOPT);
+
+        //        int indexOPT = 0; bool vueOPT = 0;
+        //        for (vector<vector<double> >::iterator itespOPT = espaceVI.begin(); itespOPT != espaceVI.end(); itespOPT++) {
+        //            if (*itespOPT == (vector<int>())EtatMDPOPT) {
+        //                indexOPT = (int)distance(espaceVI.begin(), itespOPT);
+        //                vueOPT = 1;
+        //                break;
+        //            }
+        //        }
+        int indexOPT = 0; bool vueOPT = 0;
+        for (auto itespOPT = EspaceEtatHashOPT.begin(); itespOPT != EspaceEtatHashOPT.end(); ++itespOPT) {
+            if (*itespOPT == EtatMDPOPT) {
+                indexOPT = static_cast<int>(std::distance(EspaceEtatHashOPT.begin(), itespOPT));
+                vueOPT = 1;
+                break;
+            }
+        }
+
+        if (!vue) { // cas etat non vu lors de l'apprentissage, dans ce cas par défaut on prend vOA
+            vitessecouranteMDPOPT = calcul_vitesse_OA(EtatMDPOPT);
+            cout << "PAS D'OA OPT" << endl;
+        } else { // cas etat vu dans lapprentissage on prend la vitesse apprise.
+            //            vitessecouranteMDP = choixVitesse[boost::hash_value(EtatMDP)];//boost::hash_value
+            vitessecouranteMDPOPT = SpeedHashOPT[indexOPT];//sortie_VI[1][0][indexOPT];
+        }
+        vitesse_MDPOPT.push_back(vitessecouranteMDPOPT);
+        ApplicationVitesse(trace,EcheanceTailleMDPOPT,vitessecouranteMDPOPT,listeC,listeD);
+        
+//        cout << "DONE en cours OPTIMAL ??" << endl;
+
+        
         cout_OA_Online += cout_nrj(vitessecouranteOA,INFINITY);
         totvitesseOA += vitessecouranteOA;
         totvitesseMDP += vitessecouranteMDP;
         cout_MDP_Online += cout_nrj(vitessecouranteMDP,INFINITY);
+        totvitesseMDPOPT += vitessecouranteMDPOPT;
+        cout_MDPOPT_Online += cout_nrj(vitessecouranteMDPOPT,INFINITY);
+
+        if (vitessecouranteMDP != vitessecouranteMDPOPT)
+            LOG("Vitesses: OA " << vitessecouranteOA << " Online " << vitessecouranteMDP << " OPTIMAL " << vitessecouranteMDPOPT);
+
+//        cout << "Vitesses: OA " << vitessecouranteOA << " Online " << vitessecouranteMDP << " OPTIMAL " << vitessecouranteMDPOPT << endl;
 
         if (trace) {
             i += TimeStepArrivalDate;
@@ -435,8 +482,17 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
             i++;
         }
     }
-    LOG("cout_OA " << cout_OA_Online/(double)simu << "  et online " << cout_MDP_Online/(double)simu);
+    LOG("cout_OA " << cout_OA_Online/(double)simu << "  et online " << cout_MDP_Online/(double)simu << " et OPTIMAL " <<  cout_MDPOPT_Online/(double)simu);
     LOG("% de différence, overcost de OA vs online, (Cout_OA - cout_online)/cout_online: " << (double)(cout_OA_Online - cout_MDP_Online)*100/(double)cout_MDP_Online);
+    LOG("% de différence, overcost de online vs OPTIMAL, (Cout_online - cout_optimal)/cout_optimal: " << (double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online);
+    if ((double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online < 0) {
+        cout << "=====> STOP : " <<  (double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online << endl;
+    } else {
+        cout << "OK : " << (double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online << endl;
+        LOG("OK");
+    }
+    // @TODO ajouter les sortie MDPOPT pour reutiliser l'optimql ensuite
+    // ATTENTION LE CAS jobs differents nest pas pris en compte, a gerer !!!!
     
     vector<vector<double> > sortie;
     sortie.push_back(vitesse); sortie.push_back(vitesse_OA);
@@ -446,6 +502,14 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
     cout_politiquesOAEtOnline.push_back(cout_OA_Online);
     cout_politiquesOAEtOnline.push_back(OAvsOnline);
     sortie.push_back(cout_politiquesOAEtOnline);
+    // Rajout du cas MDP optimal comparer a MDP sur Plearned
+    sortie.push_back(vitesse_MDPOPT);
+    vector<double> cout_politiquesOPTEtOnline;
+    double onlinevsOPT = (double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online;
+    cout_politiquesOPTEtOnline.push_back(cout_MDPOPT_Online);
+    cout_politiquesOPTEtOnline.push_back(onlinevsOPT);
+    sortie.push_back(cout_politiquesOPTEtOnline);
+
     // @DONE recuperation de sortie = [vitesse, vitesse_OA] et rajout au resultat des iterations precedentes
     // @DONE recuperer cout_OA_Online ET cout_MDP_Online.
     // vecteur de sortie = (vitesse, vitesseOA,cout_politiquesOAEtOnline [cout_MDP_Online,cout_OA_Online,OAvsOnline])
@@ -504,7 +568,7 @@ int ChangementEtatTravailRestantPlusieursJobs(vector<int> etat_prec, vector<int>
  ** 
  **/
 //int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distribution<double> dis,int nbSimu,vector<vector<double> > & espaceEtat,double discfact, int maxP, int maxC, int maxD, int maxS, map<int,vector<Job> > & matrix_job, unordered_map<size_t,vector<int> > & EspaceEtatHash,  unordered_map<size_t,double> & ValueHash,unordered_map<size_t,double> & SpeedHash,unordered_map<size_t,double> & VitesseGen_MatrixProb, double epsProba, double epsVI, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,int TimeStepArrivalDate) {
-int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distribution<double> dis,int nbSimu,vector<vector<double> > & espaceEtat,double discfact, int maxP, int maxC, int maxD, int maxS, map<int,vector<Job> > & matrix_job, vector<vector<int> > & EspaceEtatHash, vector<double> & ValueHash, vector<double> & SpeedHash, vector<double> & VitesseGen_MatrixProb, double epsProba, double epsVI, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,int TimeStepArrivalDate,vector<map<int, vector<Job> > > ResJob, vector<double> & probadiffApp) {
+int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distribution<double> dis,int nbSimu,vector<vector<double> > & espaceEtat,double discfact, int maxP, int maxC, int maxD, int maxS, map<int,vector<Job> > & matrix_job, vector<vector<int> > & EspaceEtatHash, vector<double> & ValueHash, vector<double> & SpeedHash, vector<vector<int> > & EspaceEtatHashOPT, vector<double> & ValueHashOPT, vector<double> & SpeedHashOPT, vector<double> & VitesseGen_MatrixProb, double epsProba, double epsVI, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,int TimeStepArrivalDate,vector<map<int, vector<Job> > > ResJob, vector<double> & probadiffApp) {
     
     // P(a) avec a \in \MA, où \MA est la liste (ct,dt) par ordre croissant en ct puis en dt
     unordered_map<size_t,vector<vector<int> > > JobArrivalHachProba;
@@ -514,6 +578,129 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
     vector<int> JobArrive;
     size_t Cle;
     int i=0,ct,dt,deb;
+    
+    
+    // Version Optimale
+    unordered_map<size_t,vector<vector<int> > > JobArrivalHachProbaOPT;
+    unordered_map<size_t,double> ProbaJobArrivalOPT;
+    unordered_map<size_t,vector<vector<int> > >::iterator itKOPT;
+    int maxSize=0, maxDeadline=0;
+    size_t jobIndex = 0;   // clé qui s'incrémente pour chaque job
+    double sommeArrivals = 0.0;  // <- pour accumuler toutes les arrival_rate
+//    for (auto &pair : matrix_job) {
+//        int cleMatrix = pair.first;              // clé du map<int, vector<Job>>
+//        vector<Job> & jobs = pair.second;        // liste des jobs pour cette clé
+//        for (const Job &j : jobs) {
+//            // ---- 1) Ajouter la probabilité d’arrivée ----
+//            ProbaJobArrivalOPT[jobIndex] = j.arrival_rate;
+//            // Ajout dans la somme
+//            sommeArrivals += j.arrival_rate;
+//            // ---- 2) Ajouter les caractéristiques du job ----
+//            JobArrivalHachProbaOPT[jobIndex] = {
+//                { j.taille, j.deadline }
+//            };
+//            LOG("probaOPT: " << ProbaJobArrivalOPT[jobIndex]);
+//            LOG("JobOPT  : " << JobArrivalHachProbaOPT[jobIndex]);
+//            maxSize = max(maxSize, j.taille);
+//            maxDeadline = max(maxDeadline, j.deadline);
+//            jobIndex++;
+//        }
+//    }
+    
+    // Pour faciliter la recherche de job existant, on peut créer un map temporaire
+    // qui mappe les caractéristiques d'un job vers son index dans JobArrivalHachProbaOPT
+    unordered_map<string, size_t> jobKeyToIndex;
+    for (auto &pair : matrix_job) {
+        vector<Job> & jobs = pair.second;
+        for (const Job &j : jobs) {
+            // Créer une "clé" unique basée sur les caractéristiques
+            string key = to_string(j.taille) + "_" + to_string(j.deadline);
+            if (jobKeyToIndex.find(key) != jobKeyToIndex.end()) {
+                // Job déjà présent → ajouter la probabilité
+                size_t existingIndex = jobKeyToIndex[key];
+                ProbaJobArrivalOPT[existingIndex] += j.arrival_rate;
+            } else {
+                // Nouveau job → ajouter normalement
+                ProbaJobArrivalOPT[jobIndex] = j.arrival_rate;
+                JobArrivalHachProbaOPT[jobIndex] = {
+                    { j.taille, j.deadline }
+                };
+                jobKeyToIndex[key] = jobIndex;
+                // Mettre à jour maxSize et maxDeadline si besoin
+                maxSize = max(maxSize, j.taille);
+                maxDeadline = max(maxDeadline, j.deadline);
+                LOG("probaOPT: " << ProbaJobArrivalOPT[jobIndex]);
+                LOG("JobOPT  : " << JobArrivalHachProbaOPT[jobIndex]);
+                jobIndex++;
+            }
+            // Toujours ajouter à la somme totale
+            sommeArrivals += j.arrival_rate;
+        }
+    }
+
+    
+    
+    // 3) Placer la somme dans ProbaJobArrivalOPT[0]
+    jobIndex++;
+    ProbaJobArrivalOPT[jobIndex] = 1-sommeArrivals;
+    JobArrivalHachProbaOPT[jobIndex] = {{0,0}};
+    
+    // <=========== Création de l'espace detat OPTIMAL ===========>
+    vector<vector<double> > espace_detat_OPT,espaceEtatOPT;
+
+    // maxSize
+    espaceEtatOPT = creation_espace_detat(maxC*(maxD-1),maxD,espace_detat_OPT);
+    maxS = 15; // maxS = maxtaille*maxD;
+    vector<int> etatSuivantOPT;
+    vector<double> ValeurPossOPT;
+    vector<double>::iterator itMaxOPT;
+    vector<double> ValueHashPrecOPT;
+    int iterOPT=0;
+    //    vector<vector<int> > EspaceEtatHashOPT; vector<double> ValueHashOPT; vector<double> SpeedHashOPT;
+    // Init
+    for (vector<vector<double> >::iterator it = espaceEtatOPT.begin(); it != espaceEtatOPT.end(); it++) {
+        vector<int> etatOPT((*it).begin(), (*it).end());
+        EspaceEtatHashOPT.push_back(etatOPT);
+        ValueHashOPT.push_back(0);
+        ValueHashPrecOPT.push_back(0);
+        SpeedHashOPT.push_back(0);
+    }
+    // <=========== 2) Value Iteration OPTIMAL ===========>
+    // On peut etre intelligent pour l'OPTIMAL, on connait notre deadline maximale et notre taille maximale; lespace detat peut donc etre naturellement reduit.
+    LOG("==> DEBUT Value iteration OPTIMAL sur les jobs");
+    //    auto it = ProbaJobArrival.begin();   // test
+    //    it->second = 0.20;
+    //    it++;
+    //    it->second = 0.80;
+    while (true) {
+        iterOPT++;
+        if(!(spanProbaMatrix(ValueHashOPT,ValueHashPrecOPT,epsVI) > epsVI) && iterOPT>1) {
+            LOG("value: " << epsVI << " au bout de " << iterOPT << " itérations");
+            break;
+        }
+        ValueHashPrecOPT=ValueHashOPT;
+        for (vector<vector<int> >::iterator it = EspaceEtatHashOPT.begin(); it != EspaceEtatHashOPT.end(); it++) {
+            double valueOPT=0;
+            for (int s = max(calcul_OA_espace_gen((*it)),0); s<=(*it)[(*it).size()-1];s++) {
+                valueOPT = cout_nrj((double)s,(double)maxS);
+                // Parcours des jobs possibles
+                for (unordered_map<size_t,vector<vector<int> > >::iterator itJob = JobArrivalHachProbaOPT.begin(); itJob!=JobArrivalHachProbaOPT.end(); itJob++) {
+                    ChangementEtatTravailRestantPlusieursJobs((*it),etatSuivantOPT,s,itJob->second);
+                    // Trouver la position de letat suivant
+                    vector<vector<int> >::iterator itp = std::find (EspaceEtatHashOPT.begin(), EspaceEtatHashOPT.end(), etatSuivantOPT);
+                    valueOPT += discfact * round(10.*ProbaJobArrivalOPT[itJob->first])/10. * ValueHashPrecOPT[(int)distance(EspaceEtatHashOPT.begin(), itp)];
+                }
+                ValeurPossOPT.push_back(valueOPT);
+            }
+            itMaxOPT = min_element(ValeurPossOPT.begin(), ValeurPossOPT.end());
+            ValueHashOPT[(int)distance(EspaceEtatHashOPT.begin(), it)] = *itMaxOPT;
+            SpeedHashOPT[(int)distance(EspaceEtatHashOPT.begin(), it)] = (double)distance(ValeurPossOPT.begin(),itMaxOPT) + (double)calcul_OA_espace_gen((*it));
+            ValeurPossOPT.clear();
+        }
+    }
+    LOG(EspaceEtatHashOPT.size() << " et Hash table: " << espaceEtatOPT.size());
+    LOG("State where the speed is different from OA policy speed");
+
     
     // <=========== 1) Apprentissage de P(a), la proba des arrivées sur nbSimu / Learning algo ===========>
     // @TODO creer en parallele lespace detat, ajout des espaces detats a chaque nouvelle arrivee
@@ -599,6 +786,7 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
             maxtaille = val;
         //        Affiche(it->second);
         LOG("proba: " << ProbaJobArrival[it->first] << "\n"); // Si proba faible on la supprime
+        LOG("proba: " << JobArrivalHachProba[it->first] << "\n"); // Si proba faible on la supprime
     }
     
     espaceEtat2 = creation_espace_detat(maxtaille,maxD,espace_detat_bis);
@@ -619,6 +807,10 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
     }
     // <=========== 2) Value Iteration sur la matrice/vecteur de proba des actions q(a) ===========>
     LOG("==> DEBUT Value iteration sur les jobs");
+    //    auto it = ProbaJobArrival.begin();   // test
+    //    it->second = 0.20;
+    //    it++;
+    //    it->second = 0.80;
     while (true) {
         iter++;
         if(!(spanProbaMatrix(ValueHash,ValueHashPrec,epsVI) > epsVI) && iter>1) {
@@ -647,6 +839,7 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
     }
     LOG(EspaceEtatHash.size() << " et Hash table: " << espaceEtat2.size());
     LOG("State where the speed is different from OA policy speed");
+    
     
     // @TODO recuperer les valeur interessante : JobArrivalHachProba, ProbaJobArrival pour chaque simulation. Avec matrix_job, on peut tracer qt-q
     // @TODO comparer la valeur de Resjob vrai valeur AVEC la valeur apprise probaJob Arrival

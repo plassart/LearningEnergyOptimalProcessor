@@ -8,7 +8,7 @@
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
             uuid = "65748FA4-D02E-42A3-ADC2-CC016A749756"
-            shouldBeEnabled = "Yes"
+            shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "finite_case/main.cpp"
@@ -18,43 +18,13 @@
             endingLineNumber = "55"
             landmarkName = "unknown"
             landmarkType = "0">
-            <Locations>
-               <Location
-                  uuid = "65748FA4-D02E-42A3-ADC2-CC016A749756 - 20f4222b6c573849"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "__cxx_global_var_init.2"
-                  moduleName = "finite_case"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/plassars/Desktop/LearningP/finite_case/finite_case/main.cpp"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "54"
-                  endingLineNumber = "54">
-               </Location>
-               <Location
-                  uuid = "65748FA4-D02E-42A3-ADC2-CC016A749756 - 20f4222b6cd7384e"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "__cxx_global_var_init.3"
-                  moduleName = "finite_case"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/plassars/Desktop/LearningP/finite_case/finite_case/main.cpp"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "54"
-                  endingLineNumber = "54">
-               </Location>
-            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
             uuid = "5224FCC9-6567-4093-8C68-B07687F975D0"
-            shouldBeEnabled = "No"
+            shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "finite_case/main.cpp"
@@ -79,38 +49,6 @@
             startingLineNumber = "172"
             endingLineNumber = "172"
             landmarkName = "main(argc, argv)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "5002EC57-37AA-409E-9837-CFBFA65A5037"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "finite_case/main.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "1814"
-            endingLineNumber = "1814"
-            landmarkName = "TestGeneral(nb_pas_iterationt, generator, dis, max_size, max_deadline, T, max_speeds, max_period, matrix_job, res_matrix_job, sample, cas_reduit, res_max_deadline, reduction_deadline, nb_pas_iteration, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, sortie_testGeneral, ResJob, probadiffApp, nbSimuApprentissageProbaTransition)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "B3F06C3D-2EFD-4CC4-81DF-2DD601FC9D86"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "finite_case/LearningArrival.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "394"
-            endingLineNumber = "394"
-            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, T, maxD, maxP, maxS, choixVitesse, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate)"
             landmarkType = "9">
          </BreakpointContent>
       </BreakpointProxy>
@@ -188,8 +126,8 @@
             filePath = "finite_case/main.cpp"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "805"
-            endingLineNumber = "805"
+            startingLineNumber = "819"
+            endingLineNumber = "819"
             landmarkName = "main(argc, argv)"
             landmarkType = "9">
          </BreakpointContent>
@@ -204,8 +142,8 @@
             filePath = "finite_case/main.cpp"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "746"
-            endingLineNumber = "746"
+            startingLineNumber = "760"
+            endingLineNumber = "760"
             landmarkName = "main(argc, argv)"
             landmarkType = "9">
          </BreakpointContent>
@@ -220,73 +158,9 @@
             filePath = "finite_case/LearningArrival.cpp"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "592"
-            endingLineNumber = "592"
-            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "21080806-C5FB-4566-BE4D-3C8C0EED7A2D"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "finite_case/main.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "1841"
-            endingLineNumber = "1841"
-            landmarkName = "TestGeneral(nb_pas_iterationt, generator, dis, max_size, max_deadline, T, max_speeds, max_period, matrix_job, res_matrix_job, sample, cas_reduit, res_max_deadline, reduction_deadline, nb_pas_iteration, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, sortie_testGeneral, ResJob, probadiffApp, nbSimuApprentissageProbaTransition)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "2EADE7DB-2377-4503-BB6F-C4B20BC37F2C"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "finite_case/LearningArrival.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "577"
-            endingLineNumber = "577"
-            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "A971061F-77B9-40D0-AB60-B83FE1147195"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "finite_case/LearningArrival.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "622"
-            endingLineNumber = "622"
-            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "A3808A7C-82F1-4301-A74A-3D38B4404C3D"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "finite_case/LearningArrival.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "439"
-            endingLineNumber = "439"
-            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, T, maxD, maxP, maxS, choixVitesse, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate)"
+            startingLineNumber = "779"
+            endingLineNumber = "779"
+            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
             landmarkType = "9">
          </BreakpointContent>
       </BreakpointProxy>
@@ -302,7 +176,7 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "343"
             endingLineNumber = "343"
-            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, T, maxD, maxP, maxS, choixVitesse, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate)"
+            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, espaceVI, T, maxD, maxP, maxS, choixVitesse, sortie_VI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT)"
             landmarkType = "9">
          </BreakpointContent>
       </BreakpointProxy>
@@ -332,73 +206,9 @@
             filePath = "finite_case/LearningArrival.cpp"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "716"
-            endingLineNumber = "716"
-            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "1F2D50B7-7CD0-493E-AD5A-BC8E8D872E00"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "finite_case/main.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "662"
-            endingLineNumber = "662"
-            landmarkName = "main(argc, argv)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "3FCD3566-533D-46D1-8439-7A084FFB6805"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "finite_case/main.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "724"
-            endingLineNumber = "724"
-            landmarkName = "main(argc, argv)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "AB4FB49A-6030-46E7-970C-CB56B0555259"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "finite_case/main.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "716"
-            endingLineNumber = "716"
-            landmarkName = "main(argc, argv)"
-            landmarkType = "9">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "50E71046-D44B-489C-842A-48DDBACA14A4"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "finite_case/main.cpp"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "737"
-            endingLineNumber = "737"
-            landmarkName = "main(argc, argv)"
+            startingLineNumber = "909"
+            endingLineNumber = "909"
+            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
             landmarkType = "9">
          </BreakpointContent>
       </BreakpointProxy>
@@ -412,8 +222,8 @@
             filePath = "finite_case/main.cpp"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "1803"
-            endingLineNumber = "1803"
+            startingLineNumber = "1818"
+            endingLineNumber = "1818"
             landmarkName = "TestGeneral(nb_pas_iterationt, generator, dis, max_size, max_deadline, T, max_speeds, max_period, matrix_job, res_matrix_job, sample, cas_reduit, res_max_deadline, reduction_deadline, nb_pas_iteration, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, sortie_testGeneral, ResJob, probadiffApp, nbSimuApprentissageProbaTransition)"
             landmarkType = "9">
          </BreakpointContent>
@@ -460,9 +270,473 @@
             filePath = "finite_case/main.cpp"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "743"
-            endingLineNumber = "743"
+            startingLineNumber = "757"
+            endingLineNumber = "757"
             landmarkName = "main(argc, argv)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "CFBA99DC-F194-4349-BC3B-67FE045D9F79"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "547"
+            endingLineNumber = "547"
+            landmarkName = "main(argc, argv)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "5544E112-D364-43FA-8127-070D67731523"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "1829"
+            endingLineNumber = "1829"
+            landmarkName = "TestGeneral(nb_pas_iterationt, generator, dis, max_size, max_deadline, T, max_speeds, max_period, matrix_job, res_matrix_job, sample, cas_reduit, res_max_deadline, reduction_deadline, nb_pas_iteration, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, sortie_testGeneral, ResJob, probadiffApp, nbSimuApprentissageProbaTransition)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "32EEC22C-75CF-4C02-9D23-CD23AC0C9B8F"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "196"
+            endingLineNumber = "196"
+            landmarkName = "main(argc, argv)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "C7F5D38E-A4B0-4883-83BC-1D8F1AB45A50"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "513"
+            endingLineNumber = "513"
+            landmarkName = "main(argc, argv)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "1DB02366-2353-4607-A99C-915A9D422F1E"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "710"
+            endingLineNumber = "710"
+            landmarkName = "main(argc, argv)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "AFD0C6DA-6F22-4473-9484-3A4C16B866D0"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "799"
+            endingLineNumber = "799"
+            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "F8F584E8-0030-47D4-845D-12B0D706327E"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "1815"
+            endingLineNumber = "1815"
+            landmarkName = "TestGeneral(nb_pas_iterationt, generator, dis, max_size, max_deadline, T, max_speeds, max_period, matrix_job, res_matrix_job, sample, cas_reduit, res_max_deadline, reduction_deadline, nb_pas_iteration, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, sortie_testGeneral, ResJob, probadiffApp, nbSimuApprentissageProbaTransition)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "BECD6D40-70E9-4D61-A741-C6ACE3166C7E"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "1841"
+            endingLineNumber = "1841"
+            landmarkName = "TestGeneral(nb_pas_iterationt, generator, dis, max_size, max_deadline, T, max_speeds, max_period, matrix_job, res_matrix_job, sample, cas_reduit, res_max_deadline, reduction_deadline, nb_pas_iteration, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, sortie_testGeneral, ResJob, probadiffApp, nbSimuApprentissageProbaTransition)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "61E5FFA2-B04A-4CDB-B8B1-4F32DA1A79D4"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "532"
+            endingLineNumber = "532"
+            landmarkName = "main(argc, argv)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "964D1CB0-8E25-42F3-A2CB-6686204EEE5A"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "845"
+            endingLineNumber = "845"
+            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "5F181167-9F2D-438D-BD0B-F6E41B745482"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "358"
+            endingLineNumber = "358"
+            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, espaceVI, T, maxD, maxP, maxS, choixVitesse, sortie_VI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "898EF3F6-905F-46F7-ABD7-8631EF61ED24"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "1911"
+            endingLineNumber = "1911"
+            landmarkName = "TestGeneral(nb_pas_iterationt, generator, dis, max_size, max_deadline, T, max_speeds, max_period, matrix_job, res_matrix_job, sample, cas_reduit, res_max_deadline, reduction_deadline, nb_pas_iteration, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, sortie_testGeneral, ResJob, probadiffApp, nbSimuApprentissageProbaTransition)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "6DB63075-BC51-4B56-8A4C-08F66231BC8A"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "495"
+            endingLineNumber = "495"
+            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, espaceVI, T, maxD, maxP, maxS, choixVitesse, sortie_VI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "EC790A8F-10C5-4DAC-92AE-0448ABF40316"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "431"
+            endingLineNumber = "431"
+            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, espaceVI, T, maxD, maxP, maxS, choixVitesse, sortie_VI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "D29DF2C5-9F3E-4A11-9D2C-308E570294EC"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "489"
+            endingLineNumber = "489"
+            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, espaceVI, T, maxD, maxP, maxS, choixVitesse, sortie_VI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "D25F71F0-12F0-42B3-B8BE-F046A10FA6D4"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "476"
+            endingLineNumber = "476"
+            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, espaceVI, T, maxD, maxP, maxS, choixVitesse, sortie_VI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "E426F661-AC67-4D04-AAA4-8980CD2AE4EA"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "479"
+            endingLineNumber = "479"
+            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, espaceVI, T, maxD, maxP, maxS, choixVitesse, sortie_VI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "F4260DE0-99FE-4E00-9A76-6BBA99D483A1"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "814"
+            endingLineNumber = "814"
+            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "E7300CBF-1DEA-4642-A839-B56C35CB9B36"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "397"
+            endingLineNumber = "397"
+            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, espaceVI, T, maxD, maxP, maxS, choixVitesse, sortie_VI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "8E15FEF2-BF44-41C6-A72D-4F071DF619B2"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "407"
+            endingLineNumber = "407"
+            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, espaceVI, T, maxD, maxP, maxS, choixVitesse, sortie_VI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "369B25CD-0007-48E7-A5E4-099F9C54E4BF"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "704"
+            endingLineNumber = "704"
+            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "F4772741-CA3C-42C8-8A68-9960CFEC3781"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "652"
+            endingLineNumber = "652"
+            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "F0894E62-B79B-4FB9-9760-15B1B2A12173"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "475"
+            endingLineNumber = "475"
+            landmarkName = "RealAlgoSimuVitAppHash(generator, dis, matrix_job, espace_detat_init, espaceVI, T, maxD, maxP, maxS, choixVitesse, sortie_VI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "7A554806-E2A7-4118-916D-EB97135F3BB0"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "613"
+            endingLineNumber = "613"
+            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "3CBAE92D-FC36-4F46-96D0-A02A8A337234"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "1922"
+            endingLineNumber = "1922"
+            landmarkName = "TestGeneral(nb_pas_iterationt, generator, dis, max_size, max_deadline, T, max_speeds, max_period, matrix_job, res_matrix_job, sample, cas_reduit, res_max_deadline, reduction_deadline, nb_pas_iteration, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, sortie_testGeneral, ResJob, probadiffApp, nbSimuApprentissageProbaTransition)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "2254511E-A404-475F-A6C9-DC974161684E"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "1919"
+            endingLineNumber = "1919"
+            landmarkName = "TestGeneral(nb_pas_iterationt, generator, dis, max_size, max_deadline, T, max_speeds, max_period, matrix_job, res_matrix_job, sample, cas_reduit, res_max_deadline, reduction_deadline, nb_pas_iteration, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, listeD, listeC, TimeStepArrivalDate, sortie_testGeneral, ResJob, probadiffApp, nbSimuApprentissageProbaTransition)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "EE638BA7-63AD-468E-B0F0-CB8C03D6C1BF"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "748"
+            endingLineNumber = "748"
+            landmarkName = "main(argc, argv)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "D1F55563-45F3-4DE6-B93B-0C8E3EA48FE4"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/main.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "758"
+            endingLineNumber = "758"
+            landmarkName = "main(argc, argv)"
+            landmarkType = "9">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "C776F943-3A64-479D-B437-ECAFB5309D95"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "finite_case/LearningArrival.cpp"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "635"
+            endingLineNumber = "635"
+            landmarkName = "Apprentissage_Matrice_proba_Justearrive(generator, dis, nbSimu, espaceEtat, discfact, maxP, maxC, maxD, maxS, matrix_job, EspaceEtatHash, ValueHash, SpeedHash, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT, VitesseGen_MatrixProb, epsProba, epsVI, trace, JobsList, ReduceDeadlineInteger, ReduceSizeInteger, TimeStepArrivalDate, ResJob, probadiffApp)"
             landmarkType = "9">
          </BreakpointContent>
       </BreakpointProxy>

@@ -496,13 +496,13 @@ int main(int argc, const char * argv[]) {
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #endif
     
-    vector<int> nbSimuApprentissageProbaTransition = {100}; // @TODO A CHNAGER ,1000,10000,100000}; // Nombre de pas d'apprentissage de la matrice de transition Pt (ou plutot les probas de job arrival)
-
+    //    vector<int> nbSimuApprentissageProbaTransition = {100,1000,10000,100000}; // CAS GENERAL POUR COMPARER LEVOLUTION // Nombre de pas d'apprentissage de la matrice de transition Pt (ou plutot les probas de job arrival)
+    vector<int> nbSimuApprentissageProbaTransition = {10000}; // cas impact du nbre de jobs et impact de p0
     int graine = 123;
-    double p0 = 0.2; // probabilité que aucun job narrive, 1-p0 = somme des probas des jobs tiré aléatoirement
-    int nbSetJobsSimuAvtNok = 100; // @TODO A CHNAGER 2000;
+    double p0 = 0.001; //0.01; // probabilité que aucun job narrive, 1-p0 = somme des probas des jobs tiré aléatoirement
+    int nbSetJobsSimuAvtNok = 2000; // @TODO A CHNAGER 2000 ou 100;
     int nbJobMax = 5;
-    string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + "_NbJobMax_" + std::to_string(nbJobMax) + "_NewRandomFunction.txt";
+    string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + "_NbJobMax_" + std::to_string(nbJobMax) + "discount0.99_NewRandomFunction.txt";
     const char* filename = file_name.c_str();
     
     std::ofstream viderFichier(filename, std::ios::trunc);
@@ -511,7 +511,7 @@ int main(int argc, const char * argv[]) {
     ofstream fichierPrR(filename, ios::app);
       
     for (int nbSimuAppPt = 0; nbSimuAppPt < nbSimuApprentissageProbaTransition.size(); nbSimuAppPt++) {
-        cout << nbSimuApprentissageProbaTransition[nbSimuAppPt] << endl;
+        cout << " NbreSimuApp : " << nbSimuApprentissageProbaTransition[nbSimuAppPt] << endl;
         
         map<int, vector<Job> > res_matrix_job;
         vector<vector<int> > proba_matrix, etat;
@@ -722,12 +722,12 @@ int main(int argc, const char * argv[]) {
             }
         }
         // Overcost OA vs PtLearning
-        // sortie_testGeneral = [vitesseMDP, vitesseOA, (coutMDP, coutOA, pctdiff)]
+        // sortie_testGeneral = [vitesseMDP, vitesseOA, (coutMDP, coutOA, pctdiff),vitesseOPT,(coutMDPOPT, coutMDP, pctdiff)]
 
         fichierPrR << "overcostOAvsPl" << nbSimuApprentissageProbaTransition[nbSimuAppPt] << "<-c(";
         double somme = 0;
-        for (size_t i = 2; i < sortie_testGeneral.size(); i += 3) {
-            if (i < (sortie_testGeneral.size()-3)) {
+        for (size_t i = 2; i < sortie_testGeneral.size(); i += 5) {
+            if (i < (sortie_testGeneral.size()-5)) {
                 fichierPrR << std::fixed << std::setprecision(2) << sortie_testGeneral[i][2] << ",";
             } else {
                 fichierPrR << std::fixed << std::setprecision(2) << sortie_testGeneral[i][2] << ");" << endl;
@@ -736,6 +736,20 @@ int main(int argc, const char * argv[]) {
         }
         fichierPrR << "# pct moyen pour " << ResJob.size() << " itérations : " << (double)somme/(double)ResJob.size() << " %" << endl;
         fichierPrR << "graine = " << graine << endl;
+
+        fichierPrR << "overcostPlvsOPT" << nbSimuApprentissageProbaTransition[nbSimuAppPt] << "<-c(";
+        double sommePlvsOPT = 0;
+        for (size_t i = 4; i < sortie_testGeneral.size(); i += 5) {
+            if (i < (sortie_testGeneral.size()-5)) {
+                fichierPrR << std::fixed << std::setprecision(2) << sortie_testGeneral[i][1] << ",";
+            } else {
+                fichierPrR << std::fixed << std::setprecision(2) << sortie_testGeneral[i][1] << ");" << endl;
+            }
+            sommePlvsOPT += sortie_testGeneral[i][1];
+        }
+        fichierPrR << "# pct moyen pour " << ResJob.size() << " itérations : " << (double)sommePlvsOPT/(double)ResJob.size() << " %" << endl;
+        fichierPrR << "graine = " << graine << endl;
+
     }
     fichierPrR.close();
 
@@ -1191,7 +1205,7 @@ int RandomisatioMatrixJobp0(map<int, vector<Job> > & matrix_job, int & max_deadl
     std::uniform_real_distribution<double> dist_real(0.0, 1.0);
     int nbre_jobs = dist_jobs(generator);
     
-    cout << "Nombre de jobs : " << nbre_jobs << endl;
+    //    cout << "Nombre de jobs : " << nbre_jobs << endl;
     
     // New version with p0, create all probability such that the sum is p0
     std::vector<double> probs = generate_probabilities(nbre_jobs, generator, dis, p0);
@@ -1790,7 +1804,7 @@ int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distributi
     bool affichage_etat = false;
 
     // @TODO MODIF. DU DISCOUNT à 0.90 pour Qlearning et les simulations
-    double discount_factor = 0.90;
+    double discount_factor = 0.99; // changement de 0.90 a 0.99
     /*************************************************************************/
     vector<vector<vector<double> > > sortie_backward, sortie_VI;
     /*************************************************************************/
@@ -1798,7 +1812,8 @@ int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distributi
     // sortie_backward[0] nrj (taille T)
     // sortie_backward[1] vitesse (taille T)
     /*************************************************************************/
-    bool calcul_backward=false, calcul_vi = false, calcul_Qlearning= false;
+    bool calcul_backward=false, calcul_vi = false, calcul_Qlearning= false, learning = true;
+    
     if (calcul_backward)
         sortie_backward = backward_resolution(discount_factor,T, matrix_job , max_deadline, max_size, max_speeds, max_period, espace_detat_init);
     
@@ -1837,7 +1852,6 @@ int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distributi
     /*** PARTIE SIMULATION, simulation_restreint COME FROM Apprentissage_Matrice_Transition_general    ***/
     /*****************************************************************************************************/
     
-    bool learning = true;
     if (learning) {
         vector<vector<double> > Matrice_transition_gen;
         vector<int> vitesse_gen_gen,Etatvisiter;
@@ -1864,18 +1878,20 @@ int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distributi
         double epsilonProba_VI = 0.001, epsilon_Proba = 0.001;
         // <======== Nbre de simu ========>
         int nbSimu = nbSimuApprentissageProbaTransition, nb_simulation_apprentissage = nbSimu;
-        discount_factor = 0.90;
+        //        discount_factor = 0.90; @TODO a enlever
         
         // Cas Apprentissage avec P(a) et discount=1
         unordered_map<size_t,vector<int> > EspaceEtatHash; // size_t
         unordered_map<size_t,double> ValueHash, SpeedHash,VitApp;
-        vector<double> ValueInt, SpeedInt,VitAppInt;
+        vector<double> ValueInt, SpeedInt, VitAppInt;
         vector<vector<int> > espaceInt;
 
+        vector<vector<int> > EspaceEtatHashOPT; vector<double> ValueHashOPT; vector<double> SpeedHashOPT;
+        
         // @TODO //
         // @TODO recuperer les valeur interessante : JobArrivalHachProba, ProbaJobArrival pour chaque simulation. Avec matrix_job, on peut tracer qt-q
         vector<vector<double> > sortie_ProbaJobArrivalEtHash;
-        Apprentissage_Matrice_proba_Justearrive(generator,dis,nbSimu,espace_detat_init,discount_factor,max_period,max_size,max_deadline,max_speeds,matrix_job,espaceInt,ValueInt, SpeedInt, VitAppInt,epsilon_Proba,epsilonProba_VI,trace,JobsList,ReduceDeadlineInteger,ReduceSizeInteger,TimeStepArrivalDate,ResJob,probadiffApp);
+        Apprentissage_Matrice_proba_Justearrive(generator,dis,nbSimu,espace_detat_init,discount_factor,max_period,max_size,max_deadline,max_speeds,matrix_job,espaceInt,ValueInt, SpeedInt, EspaceEtatHashOPT, ValueHashOPT, SpeedHashOPT,  VitAppInt,epsilon_Proba,epsilonProba_VI,trace,JobsList,ReduceDeadlineInteger,ReduceSizeInteger,TimeStepArrivalDate,ResJob,probadiffApp);
         
         int AppLength=100;
         // testAlgoSimuVitAppHash(EspaceEtatHash,AppLength,max_deadline,max_period,SpeedHash,trace,JobsList,ReduceDeadlineInteger,ReduceSizeInteger,listeD,listeC);
@@ -1892,11 +1908,15 @@ int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distributi
         // @TODO recuperer cout_OA_Online ET cout_MDP_Online
         vector<vector<double> > sortie; // sortie = vecteur de vecteur de sortie [vitesse_MDP, vitesse_OA]
         // vecteur de sortie = (vitesse, vitesseOA,cout_politiquesOAEtOnline [cout_MDP_Online,cout_OA_Online,OAvsOnline])
-        sortie = RealAlgoSimuVitAppHash(generator,dis,matrix_job,espaceInt,AppLength,max_deadline,max_period,max_speeds,SpeedInt,trace,JobsList,ReduceDeadlineInteger,ReduceSizeInteger,listeD,listeC,TimeStepArrivalDate);
+        sortie = RealAlgoSimuVitAppHash(generator,dis,matrix_job,espaceInt,espace_detat_init,AppLength,max_deadline,max_period,max_speeds,SpeedInt,sortie_VI,trace,JobsList,ReduceDeadlineInteger,ReduceSizeInteger,listeD,listeC,TimeStepArrivalDate,EspaceEtatHashOPT,ValueHashOPT,SpeedHashOPT);
         
-        sortie_testGeneral.push_back(sortie[0]);
-        sortie_testGeneral.push_back(sortie[1]);
-        sortie_testGeneral.push_back(sortie[2]);
+//        vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_distribution<double> dis, map<int,vector<Job> > & matrix_job, vector<vector<int> > & espace_detat_init,int T,int maxD,int maxP,int maxS,vector<double> & choixVitesse, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,map<int,int> & listeD, map<int,int> & listeC, int TimeStepArrivalDate)
+        
+        sortie_testGeneral.push_back(sortie[0]); // vitesse MDP learned
+        sortie_testGeneral.push_back(sortie[1]); // vitesse OA
+        sortie_testGeneral.push_back(sortie[2]); // OAvsMDPlearned
+        sortie_testGeneral.push_back(sortie[3]); // vitesse MDP optimal
+        sortie_testGeneral.push_back(sortie[4]); // MDPlearnedvsMDPOPT
         
         // @TODO retunr sortie (vitesse et vitesseOA) + qlearning et q
         LOG("TODO");
