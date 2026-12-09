@@ -18,22 +18,16 @@
 
 #include "parser.hpp"
 #include "backward_resolution.hpp"
-#include "Learning.hpp"
-#include "output_R.hpp"
-#include "print_functions.hpp"
-#include "WCET_Lorch_MDP.hpp"
-#include "parserTraces.hpp"
+//#include "Learning.hpp"
+//#include "output_R.hpp"
+//#include "print_functions.hpp"
+//#include "WCET_Lorch_MDP.hpp"
+//#include "parserTraces.hpp"
 //#include "shortest_path.hpp"
 #include "simulation_policyApplication.hpp"
 #include "LearningArrival.hpp"
 #include <fstream>
 #include "config.hpp"
-
-//using namespace boost::filesystem;
-
-//#define RESTREINT FALSE
-//#define LORSCH
-//#define GENERAL
 
 #define LORCH_COMPARISON false
 #define REDUCTION_CASE_kjobs false
@@ -53,50 +47,7 @@ vector<vector<double> > EcartAvecOptimal,Resultat_sortie;
 vector<double> GainMatriceProbabiliteApprise, nbreIterationMatriceProba;
 vector<vector<vector<double > > > EnsSortieValueNrjParIterationProbabilite, EnsSortieValueNrjParIterationQlearning;
 
-//template <class T> inline void hash_combine(std::size_t& seed, const T& v) {
-//    std::hash<T> hasher;
-//    seed ^= std::hash<T>(v) + 0x9e3779b9 + (seed<<6) + (seed>>2);
-//}
-//
-//struct ObjectHasher {
-//    std::size_t operator()(const vector<int> & k) const {
-//        std::size_t hash = 0;
-//        for (auto i = k.vec.begin(); i != k.vec.end(); ++i) {
-//            hash_combine(hash, i->first);
-//            hash_combine(hash, i->second);
-//        }
-//        return hash;
-//    }
-//};
-
-//int functionhachage(const vector<int> &V);
-//int functionhachage(const vector<int> &V) {
-//    int hash = (int)V.size();
-//    for (auto &i : V) {
-//        hash ^= i + 0x9e3779b9 + (hash << 6) + (hash >> 2);
-//    }
-//    return hash;
-//}
-
 int main(int argc, const char * argv[]) {
-    // float temps, clock_t t1, t2,t1bis,t2bis;
-    
-    //    vector<int> test1; test1.push_back(12); test1.push_back(75); test1.push_back(78);
-    //    vector<int> test2; test2.push_back(13); test2.push_back(13); test2.push_back(13);
-    //    vector<int> test6; test2.push_back(14); test2.push_back(75); test2.push_back(76);
-    //    
-    //    int Cle1 = functionhachage(test6);// = boost::hash_value(test1);
-    //    int Cle2 = functionhachage(test2);// = boost::hash_value(test2);
-    //    if (Cle1 == Cle2)
-    //        cout << "PROBLEM" << endl;
-    //    cout << "Cle 1 " << Cle1 << endl;
-    //    cout << "Cle 2 " << Cle2 << endl;
-    
-    //    vector<int> test3; test3.push_back(1); test3.push_back(2); test3.push_back(1); test3.push_back(2);
-    //    vector<int> test4; test4.push_back(1); test4.push_back(2); test4.push_back(1); test4.push_back(2); test4.push_back(1); test4.push_back(2);
-    //
-    //    vector<vector<int> > test5; test5.push_back(test3); test5.push_back(test4);
-    //    int Cle5 = functionhachage(test5);
     
     /******************************************************/
     /* RECUPERATION des données du fichier de config      */
@@ -497,12 +448,12 @@ int main(int argc, const char * argv[]) {
 #endif
     
     //    vector<int> nbSimuApprentissageProbaTransition = {100,1000,10000,100000}; // CAS GENERAL POUR COMPARER LEVOLUTION // Nombre de pas d'apprentissage de la matrice de transition Pt (ou plutot les probas de job arrival)
-    vector<int> nbSimuApprentissageProbaTransition = {10000}; // cas impact du nbre de jobs et impact de p0
-    int graine = 123;
-    double p0 = 0.001; //0.01; // probabilité que aucun job narrive, 1-p0 = somme des probas des jobs tiré aléatoirement
+    vector<int> nbSimuApprentissageProbaTransition = {100000}; // cas impact du nbre de jobs et impact de p0
+    int graine = 0; // 123 et 10 et 1
+    double p0 = 0.01; //0.01; // probabilité que aucun job narrive, 1-p0 = somme des probas des jobs tiré aléatoirement
     int nbSetJobsSimuAvtNok = 2000; // @TODO A CHNAGER 2000 ou 100;
     int nbJobMax = 5;
-    string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + "_NbJobMax_" + std::to_string(nbJobMax) + "discount0.99_NewRandomFunction.txt";
+    string file_name = "/Users/plassars/Desktop/LearningP/finite_case/output_files/2025_donneesR_learningPAndOvercost_graine_"+ std::to_string(graine) + "_p0_" + std::to_string(p0) + "_nbSetJob_" + std::to_string(nbSetJobsSimuAvtNok) + "_NbJobMax_" + std::to_string(nbJobMax) + "discount0.90_NewRandomFunction.txt";
     const char* filename = file_name.c_str();
     
     std::ofstream viderFichier(filename, std::ios::trunc);
@@ -518,6 +469,7 @@ int main(int argc, const char * argv[]) {
         vector<int> init; init.push_back(0);
         for (int i=0; i<reduction_deadline;i++)
             etat.push_back(init);
+        
         for (int i=0; i<max_size*max_deadline;i++)
             proba_matrix.push_back(init);
 
@@ -749,6 +701,21 @@ int main(int argc, const char * argv[]) {
         }
         fichierPrR << "# pct moyen pour " << ResJob.size() << " itérations : " << (double)sommePlvsOPT/(double)ResJob.size() << " %" << endl;
         fichierPrR << "graine = " << graine << endl;
+  
+//        TODO Qleaarning versus Pl
+//        fichierPrR << "overcostQlvsPl" << nbSimuApprentissageProbaTransition[nbSimuAppPt] << "<-c(";
+//        double somme = 0;
+//        for (size_t i = 2; i < sortie_testGeneral.size(); i += 5) {
+//            if (i < (sortie_testGeneral.size()-5)) {
+//                fichierPrR << std::fixed << std::setprecision(2) << sortie_testGeneral[i][2] << ",";
+//            } else {
+//                fichierPrR << std::fixed << std::setprecision(2) << sortie_testGeneral[i][2] << ");" << endl;
+//            }
+//            somme += sortie_testGeneral[i][2];
+//        }
+//        fichierPrR << "# pct moyen pour " << ResJob.size() << " itérations : " << (double)somme/(double)ResJob.size() << " %" << endl;
+//        fichierPrR << "graine = " << graine << endl;
+
 
     }
     fichierPrR.close();
@@ -964,162 +931,6 @@ int RandomisatioMatrixJob(map<int, vector<Job> > & matrix_job,int & max_deadline
         i++;
         //break;
     }
-    //        job_test.period = 1;
-    //        job_test.deadline = 2;
-    //        job_test.taille = 4;
-    //        arrivalrateProvi = 0.62;
-    //        // @DONE Rajout de la condition Arrival rate > 0.05
-    //        while (arrivalrateProvi<0.1 || arrivalrateProvi>0.9 || 1-somme-arrivalrateProvi<0.1)
-    //                arrivalrateProvi = (double)rand()/(double)RAND_MAX*(1-somme);
-    //        job_test.arrival_rate = arrivalrateProvi;
-    //        somme += job_test.arrival_rate;
-    //        matrix_job[0].push_back(job_test);
-    //        cout <<"(" << job_test.taille << "," << job_test.deadline  << ")" << "=>" << job_test.arrival_rate << endl;
-    //        max_deadline = max(max_deadline, job_test.deadline);
-    //        max_viewdeadline = max(max_viewdeadline, job_test.deadline);
-    //        max_size = max(max_size, job_test.taille);
-    //        maxViewSize = max(maxViewSize, job_test.taille);
-    //        job_test.period = 1;
-    //        job_test.deadline = 1;
-    //        job_test.taille = 2;
-    //        arrivalrateProvi = 0.26;
-    //        // @DONE Rajout de la condition Arrival rate > 0.05
-    //        while (arrivalrateProvi<0.1 || arrivalrateProvi>0.9 || 1-somme-arrivalrateProvi<0.1)
-    //                arrivalrateProvi = (double)rand()/(double)RAND_MAX*(1-somme);
-    //        job_test.arrival_rate = arrivalrateProvi;
-    //        somme += job_test.arrival_rate;
-    //        matrix_job[0].push_back(job_test);
-    //        cout <<"(" << job_test.taille << "," << job_test.deadline  << ")" << "=>" << job_test.arrival_rate << endl;
-    //        max_deadline = max(max_deadline, job_test.deadline);
-    //        max_viewdeadline = max(max_viewdeadline, job_test.deadline);
-    //        max_size = max(max_size, job_test.taille);
-    //        maxViewSize = max(maxViewSize, job_test.taille);
-    
-    //        job_test.period = 1;
-    //        job_test.deadline = 2;
-    //        job_test.taille = 2;
-    //        arrivalrateProvi = 0.61;
-    //        // @DONE Rajout de la condition Arrival rate > 0.05
-    //        while (arrivalrateProvi<0.1 || arrivalrateProvi>0.9 || 1-somme-arrivalrateProvi<0.1)
-    //                arrivalrateProvi = (double)rand()/(double)RAND_MAX*(1-somme);
-    //        job_test.arrival_rate = arrivalrateProvi;
-    //        somme += job_test.arrival_rate;
-    //        matrix_job[0].push_back(job_test);
-    //        max_deadline = max(max_deadline, job_test.deadline);
-    //        max_viewdeadline = max(max_viewdeadline, job_test.deadline);
-    //        max_size = max(max_size, job_test.taille);
-    //        maxViewSize = max(maxViewSize, job_test.taille);
-    //        
-    //        job_test.period = 1;
-    //        job_test.deadline = 2;
-    //        job_test.taille = 1;
-    //        arrivalrateProvi = 0.16;
-    //        // @DONE Rajout de la condition Arrival rate > 0.05
-    //        while (arrivalrateProvi<0.1 || arrivalrateProvi>0.9 || 1-somme-arrivalrateProvi<0.1)
-    //                arrivalrateProvi = (double)rand()/(double)RAND_MAX*(1-somme);
-    //        job_test.arrival_rate = arrivalrateProvi;
-    //        somme += job_test.arrival_rate;
-    //        matrix_job[0].push_back(job_test);
-    //        max_deadline = max(max_deadline, job_test.deadline);
-    //        max_viewdeadline = max(max_viewdeadline, job_test.deadline);
-    //        max_size = max(max_size, job_test.taille);
-    //        maxViewSize = max(maxViewSize, job_test.taille);
-    
-    
-    //        // TOADD
-    //        job_test.period = 1;
-    //        job_test.deadline = 2;
-    //        (int)((rand() % (max_deadline-borneMinDeadline+1)) + borneMinDeadline);
-    //        job_test.taille = 1;//1
-    //        (int)((rand() % (max_size-borneMinSize+1)) + borneMinSize);
-    //        arrivalrateProvi = 0.724;
-    //        (double)rand()/(double)RAND_MAX*(1-somme);
-    //        // @DONE Rajout de la condition Arrival rate > 0.05
-    //        while (arrivalrateProvi<0.05)
-    //                arrivalrateProvi = (double)rand()/(double)RAND_MAX*(1-somme);
-    //        job_test.arrival_rate = arrivalrateProvi;
-    //        somme += job_test.arrival_rate;
-    //        matrix_job[0].push_back(job_test);
-    //        cout <<"(" << job_test.taille << "," << job_test.deadline  << ")" << "=>" << job_test.arrival_rate << endl;
-    //        max_deadline = max(max_deadline, job_test.deadline);
-    //        max_viewdeadline = max(max_viewdeadline, job_test.deadline);
-    //        max_size = max(max_size, job_test.taille);
-    //        i++;
-    //        job_test.period = 1;
-    //        job_test.deadline = 2;
-    //        (int)((rand() % (max_deadline-borneMinDeadline+1)) + borneMinDeadline);
-    //        job_test.taille = 3;
-    //        (int)((rand() % (max_size-borneMinSize+1)) + borneMinSize);
-    //        arrivalrateProvi = 0.06;
-    //        (double)rand()/(double)RAND_MAX*(1-somme);
-    //        // @DONE Rajout de la condition Arrival rate > 0.05
-    //        while (arrivalrateProvi<0.05)
-    //                arrivalrateProvi = (double)rand()/(double)RAND_MAX*(1-somme);
-    //        job_test.arrival_rate = arrivalrateProvi;
-    //        somme += job_test.arrival_rate;
-    //        matrix_job[0].push_back(job_test);
-    //        cout <<"(" << job_test.taille << "," << job_test.deadline  << ")" << "=>" << job_test.arrival_rate << endl;
-    //        max_deadline = max(max_deadline, job_test.deadline);
-    //        max_viewdeadline = max(max_viewdeadline, job_test.deadline);
-    //        max_size = max(max_size, job_test.taille);
-    //        
-    //        
-    //        job_test.period = 1;
-    //        job_test.deadline = 2;
-    //        (int)((rand() % (max_deadline-borneMinDeadline+1)) + borneMinDeadline);
-    //        job_test.taille = 4;
-    //        (int)((rand() % (max_size-borneMinSize+1)) + borneMinSize);
-    //        arrivalrateProvi = 0.2037;
-    //        (double)rand()/(double)RAND_MAX*(1-somme);
-    //        // @DONE Rajout de la condition Arrival rate > 0.05
-    //        while (arrivalrateProvi<0.05)
-    //                arrivalrateProvi = (double)rand()/(double)RAND_MAX*(1-somme);
-    //        job_test.arrival_rate = arrivalrateProvi;
-    //        somme += job_test.arrival_rate;
-    //        matrix_job[0].push_back(job_test);
-    //        cout <<"(" << job_test.taille << "," << job_test.deadline  << ")" << "=>" << job_test.arrival_rate << endl;
-    //        max_deadline = max(max_deadline, job_test.deadline);
-    //        max_viewdeadline = max(max_viewdeadline, job_test.deadline);
-    //        max_size = max(max_size, job_test.taille);
-    
-    //        cout << "| NEWJOBS |" << endl;
-    //        job_test.period = 1;
-    //        job_test.deadline = 2;
-    //        (int)((rand() % (max_deadline-borneMinDeadline+1)) + borneMinDeadline);
-    //        job_test.taille = 4;
-    //        (int)((rand() % (max_size-borneMinSize+1)) + borneMinSize);
-    //        job_test.arrival_rate = 0.106;
-    //        (double)rand()/(double)RAND_MAX*(1-somme);
-    //        somme += job_test.arrival_rate;
-    //        matrix_job[0].push_back(job_test);
-    //        cout <<"(" << job_test.taille << "," << job_test.deadline  << ")" << "=>" << job_test.arrival_rate << endl;
-    //        max_deadline = max(max_deadline, job_test.deadline);
-    //        max_size = max(max_size, job_test.taille);
-    
-    /****/
-    
-    //        for (int i=0; i<(int)(*offset).size();i++) {
-    //                job_test.period=(*period)[i];
-    //                job_test.taille=(*size)[i];
-    //                job_test.deadline=(*deadline)[i];
-    //                job_test.arrival_rate=(*arrival_rate)[i];
-    //                job_test.execution_time_rate = 0.7;
-    //                
-    //                it = matrix_job.find((*offset)[i]);
-    //                if (it!=matrix_job.end()) {
-    //                        reste_ens_job = matrix_job[(*offset)[i]];
-    //                        reste_ens_job.push_back(job_test);
-    //                        matrix_job[(*offset)[i]] = reste_ens_job;
-    //                } else {
-    //                        ens_job.push_back(job_test);
-    //                        matrix_job[(*offset)[i]] = ens_job;
-    //                }
-    //                reste_ens_job.clear();
-    //                ens_job.clear();
-    //                if (!(reste_ens_job.empty() && ens_job.empty())) {
-    //                        return 1;
-    //                }
-    //        }
     return 0;
 }
 
@@ -1804,7 +1615,7 @@ int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distributi
     bool affichage_etat = false;
 
     // @TODO MODIF. DU DISCOUNT à 0.90 pour Qlearning et les simulations
-    double discount_factor = 0.99; // changement de 0.90 a 0.99
+    double discount_factor = 0.90; // changement de 0.90 a 0.99
     /*************************************************************************/
     vector<vector<vector<double> > > sortie_backward, sortie_VI;
     /*************************************************************************/
@@ -1908,7 +1719,7 @@ int TestGeneral(int nb_pas_iterationt, mt19937 generator,uniform_real_distributi
         // @TODO recuperer cout_OA_Online ET cout_MDP_Online
         vector<vector<double> > sortie; // sortie = vecteur de vecteur de sortie [vitesse_MDP, vitesse_OA]
         // vecteur de sortie = (vitesse, vitesseOA,cout_politiquesOAEtOnline [cout_MDP_Online,cout_OA_Online,OAvsOnline])
-        sortie = RealAlgoSimuVitAppHash(generator,dis,matrix_job,espaceInt,espace_detat_init,AppLength,max_deadline,max_period,max_speeds,SpeedInt,sortie_VI,trace,JobsList,ReduceDeadlineInteger,ReduceSizeInteger,listeD,listeC,TimeStepArrivalDate,EspaceEtatHashOPT,ValueHashOPT,SpeedHashOPT);
+        sortie = RealAlgoSimuVitAppHash(generator,dis,matrix_job,espaceInt,espace_detat_init,AppLength,max_deadline,max_period,max_speeds,SpeedInt,sortie_VI,trace,JobsList,ReduceDeadlineInteger,ReduceSizeInteger,listeD,listeC,TimeStepArrivalDate,EspaceEtatHashOPT,ValueHashOPT,SpeedHashOPT, discount_factor);
         
 //        vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_distribution<double> dis, map<int,vector<Job> > & matrix_job, vector<vector<int> > & espace_detat_init,int T,int maxD,int maxP,int maxS,vector<double> & choixVitesse, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,map<int,int> & listeD, map<int,int> & listeC, int TimeStepArrivalDate)
         

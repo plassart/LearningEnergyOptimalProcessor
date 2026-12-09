@@ -334,25 +334,32 @@ int CalculEtatOA(vector<vector<int> > & EcheanceTailleOA,map<int,int> & listeD, 
 }
 
 // Traces, Simulation à partir de Choixvitesse[etatReduit]=vitesse, Applique OA et MDP sur la vrai trace
-vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_distribution<double> dis, map<int,vector<Job> > & matrix_job, vector<vector<int> > & espace_detat_init, vector<vector<double> > & espaceVI, int T,int maxD,int maxP,int maxS,vector<double> & choixVitesse, vector<vector<vector<double> > > & sortie_VI, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,map<int,int> & listeD, map<int,int> & listeC, int TimeStepArrivalDate, vector<vector<int> > & EspaceEtatHashOPT, vector<double> & ValueHashOPT, vector<double> & SpeedHashOPT) {
-    int vitessecouranteMDP,vitessecouranteOA, vitessecouranteMDPOPT; //int fin = T-max_deadline;
+vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_distribution<double> dis, map<int,vector<Job> > & matrix_job, vector<vector<int> > & espace_detat_init, vector<vector<double> > & espaceVI, int T,int maxD,int maxP,int maxS,vector<double> & choixVitesse, vector<vector<vector<double> > > & sortie_VI, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,map<int,int> & listeD, map<int,int> & listeC, int TimeStepArrivalDate, vector<vector<int> > & EspaceEtatHashOPT, vector<double> & ValueHashOPT, vector<double> & SpeedHashOPT, double discount_factor) {
+
+    int vitessecouranteMDP,vitessecouranteOA, vitessecouranteMDPOPT, vitessecouranteQlearning; //int fin = T-max_deadline;
+
     vector<double> proba,d_value(maxD,0),vitesse_OA,vitesse,vitesse_MDPOPT,nvel_etat,nvel_etat_res,nvel_etat_OA;
-    vector<double>::iterator it;
-    vector<vector<int> >::iterator it2; //it_OA
+    //    vector<double>::iterator it;
+    //    vector<vector<int> >::iterator it2; //it_OA
     vector<int> SizeRealJobsOA,SizeRealJobs,DeadlineJobs,DeadlineJobsOA,JobArrive;
-    vector<vector<int> > EcheanceTailleMDP,EcheanceTailleMDPReduce,EcheanceTailleMDPReduceInter,EcheanceTailleOA, EcheanceTailleMDPOPT; // (Echeance,Tailles)
+    vector<vector<int> > EcheanceTailleMDP,EcheanceTailleMDPReduce,EcheanceTailleMDPReduceInter,EcheanceTailleOA, EcheanceTailleMDPOPT,EcheanceTailleQlearning; // (Echeance,Tailles)
     vector<vector<int> > job_arrive, output;
-    double totvitesseOA=0,totvitesseMDP=0,totvitesseMDPOPT=0;
-    double cout_OA_Online=0, cout_MDP_Online=0, cout_MDPOPT_Online=0;
+    double totvitesseOA=0,totvitesseMDP=0,totvitesseMDPOPT=0,totvitesseQlearning=0;
+    double cout_OA_Online=0, cout_MDP_Online=0, cout_MDPOPT_Online=0, cout_Qlearning_Online=0;
     
-    int ratelearningtime = (double)20/100;
+    double ratelearningtime = (double)30/100;
     
-    int DebApresLearning=0,simu=100000;
+//    int DebApresLearning=0,simu=100000;
+    int DebApresLearning=0,simu=10000000;
     if (trace) {
         DebApresLearning = JobsList.begin()->first + ceil((max_map_element(JobsList)->first - min_map_element(JobsList)->first)*ratelearningtime);
         simu = max_map_element(JobsList)->first;
     }
     int ct,dt;
+    
+    // initialisation du Qlearning
+    vector<vector<double> > QlearningValue(espace_detat_init.size(), vector<double>(maxS)); // matrice de Qlearning
+    int indexQlearningprec = 0;
     
     //@TODO mettre le cas multiJob, avec traces
     for (int i=0;i<simu; i++) {
@@ -385,6 +392,7 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
             //                job_arrive.push_back(JobArrive);
             //            }
         }
+        
         // CAS MDP, shift 1 for deadlines, add new job
         // ShiftAjout(EcheanceTailleMDP,taille,deadline);
         ShiftAjoutMultiJob(EcheanceTailleMDP,job_arrive,listeD);
@@ -426,7 +434,7 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
 
         // @TODO cas optimal ??? TODO recuperation d'un VI precalculer ??
         // @TODO je dois creer un etat intitial opt et une etat et une vitesse courante opt qui est differente de celle de MDP
-//        cout << "TODO OPTIMAL ??" << endl;
+        //        cout << "TODO OPTIMAL ??" << endl;
         
         // Cas MDP OPTIMAL
         ShiftAjoutMultiJob(EcheanceTailleMDPOPT,job_arrive,listeD);
@@ -453,7 +461,7 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
 
         if (!vue) { // cas etat non vu lors de l'apprentissage, dans ce cas par défaut on prend vOA
             vitessecouranteMDPOPT = calcul_vitesse_OA(EtatMDPOPT);
-            cout << "PAS D'OA OPT" << endl;
+            cout << "ETAT NON VU EN APPRENTISSAGE, PAS OPT, MAIS OA" << endl;
         } else { // cas etat vu dans lapprentissage on prend la vitesse apprise.
             //            vitessecouranteMDP = choixVitesse[boost::hash_value(EtatMDP)];//boost::hash_value
             vitessecouranteMDPOPT = SpeedHashOPT[indexOPT];//sortie_VI[1][0][indexOPT];
@@ -461,8 +469,233 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
         vitesse_MDPOPT.push_back(vitessecouranteMDPOPT);
         ApplicationVitesse(trace,EcheanceTailleMDPOPT,vitessecouranteMDPOPT,listeC,listeD);
         
-//        cout << "DONE en cours OPTIMAL ??" << endl;
+        //        cout << "DONE en cours OPTIMAL ??" << endl;
 
+        // a refaire, mùettre uen vitesse min et rajouter un ajout progressif de vetxuer taille differenets, ou mettre linfini sur des cqses mqis idoiot
+        //        s = max(calcul_OA_espace_gen((*it)),0)
+        
+//        /*** Qlearning ***/
+//        // Step 0 : calcul de l'etat suivant a partir de l'action actuel
+//        ShiftAjoutMultiJob(EcheanceTailleQlearning,job_arrive,listeD);
+//        vector<int> EtatQlearning;
+//        CalculEtatMDP(EcheanceTailleQlearning,listeD,listeC,maxD,EtatQlearning);
+//        // Recherche de la position de letat en fonction du nouvel etat considéré
+//        int indexQlearning = 0; bool vueQl = 0;
+//        for (vector<vector<int> >::iterator itesp = espace_detat_init.begin(); itesp != espace_detat_init.end(); itesp++) {
+//            if (*itesp == EtatQlearning) {
+//                indexQlearning = (int)distance(espace_detat_init.begin(), itesp);
+//                vueQl = 1;
+//                break;
+//            }
+//        }
+//        indexQlearningprec = indexQlearning;
+//        // Choix de la vitesse precedente pour la premire iteration, sinon cest la vitesse choisie à l'itération précédente
+//        if (i==0) vitessecouranteQlearning = calcul_vitesse_OAtrace(trace,EtatQlearning,listeC); // @TODO ca va pas on veut letat precedent !
+//        // Q(s',a), todo recuperer la vitesse max pour letat suivant
+//        // Attention le min en fonction des vitesses admissibles ou decide t on de la vitesse minimale ?
+//        // Contrainte de mon probleme
+//        //        double vitessechoisieQlearning = EtatQlearning[0];
+//        // Contrainte vitesse superieur au min du premier pas validé
+//        double maxNextQ = *std::min_element(QlearningValue[indexQlearning].begin()+(int)EtatQlearning[0],QlearningValue[indexQlearning].end());
+//        int indexMin = std::distance(QlearningValue[indexQlearning].begin(), std::min_element(QlearningValue[indexQlearning].begin()+(int)EtatQlearning[0], QlearningValue[indexQlearning].end()));
+//        
+//        vitessecouranteQlearning = indexMin; // @TODO a verifier : on souhaite la valeur de la vitesse et non l'index !
+//        ApplicationVitesse(trace,EcheanceTailleQlearning,vitessecouranteQlearning,listeC,listeD);
+//        // Formule Q-Learning
+//        QlearningValue[indexQlearningprec][vitessecouranteQlearning] = QlearningValue[indexQlearningprec][vitessecouranteQlearning]+ ratelearningtime * (cout_nrj(vitessecouranteQlearning,maxS) + discount_factor * maxNextQ - QlearningValue[indexQlearningprec][vitessecouranteQlearning]);
+//        
+//        if (std::distance(QlearningValue[75].begin(), std::min_element(QlearningValue[75].begin()+(int)espace_detat_init[75][0], QlearningValue[75].end())) != 5)
+//            cout << i << " => etat 5,10,10 => " << std::distance(QlearningValue[75].begin(), std::min_element(QlearningValue[75].begin()+(int)espace_detat_init[75][0], QlearningValue[75].end())) << endl;
+     
+        
+        //        =======
+
+//        // ============================================================================
+//        // STEP 0 : Récupération de l'état courant s et choix de l'action a
+//        // ============================================================================
+////        indexS = indexQlearning_courant; // L'index de l'état s courant (défini au pas précédent)
+//
+//        // Sélection de l'action a (vitesse) pour l'état courant s
+//        // Note : Si c'est un problème de MINIMISATION du coût, on prend le min
+//        auto start_it = QlearningValue[indexQlearning].begin() + (int)EtatQlearning[0];
+//        auto min_it = std::min_element(start_it, QlearningValue[indexQlearning].end());
+//
+//        int actionA = std::distance(QlearningValue[indexQlearning].begin(), min_it); // Vitesse choisie
+//        vitessecouranteQlearning = actionA;
+
+        
+        
+        
+//        // ============================================================================
+//        // STEP 1 : Prise en compte de l'ALÉA sur l'état courant
+//        // ============================================================================
+//        // L'aléa arrive et modifie les files / requêtes
+//        ShiftAjoutMultiJob(EcheanceTailleQlearning, job_arrive, listeD);
+//
+//        // On calcule l'état courant (qui intègre larrivee de laléa)
+//        vector<int> EtatQlearning;
+//        CalculEtatMDP(EcheanceTailleQlearning, listeD, listeC, maxD, EtatQlearning);
+//
+//        // Recherche de l'index de l'état courant dans lespace detat
+//        int indexQlearning = 0;
+//        bool vueQl = false;
+//        for (auto itesp = espace_detat_init.begin(); itesp != espace_detat_init.end(); ++itesp) {
+//            if (*itesp == EtatQlearning) {
+//                indexQlearning = (int)std::distance(espace_detat_init.begin(), itesp);
+//                vueQl = true;
+//                break;
+//            }
+//        }
+//
+//        //        // ============================================================================
+//        //        // STEP 2 : Choix de l'ACTION a (Vitesse) basé sur l'état s courant
+//        //        // ============================================================================
+//        //        int offset_vitesse = (int)EtatQlearning[0]; // Vitesse minimale admissible
+//        //
+//        //        // Sélection de la vitesse optimale pour l'état courant indexS
+//        //        auto start_it = QlearningValue[indexQlearning].begin() + offset_vitesse;
+//        //        auto min_it = std::min_element(start_it, QlearningValue[indexQlearning].end());
+//        //
+//        //        int actionA = (int)std::distance(QlearningValue[indexQlearning].begin(), min_it);
+//        //        vitessecouranteQlearning = actionA;
+//        
+//        // ============================================================================
+//        // STEP 2 : Choix de l'ACTION a (Vitesse) via EPSILON-GREEDY
+//        // ============================================================================
+//        int offset_vitesse = (int)EtatQlearning[0]; // Vitesse minimale admissible
+//        int bound_vitesse = *std::max_element(EtatQlearning.begin(), EtatQlearning.end());
+//        // Vitesse minimale admissible
+//        int nombre_actions_possibles = bound_vitesse - offset_vitesse + 1;
+//
+//        int actionA;
+//        double epsilon = 0.1; // 10% d'exploration (à ajuster)
+//
+//        // Tirage aléatoire entre 0.0 et 1.0
+//        double random_val = (double)rand() / RAND_MAX;
+//
+//        if (random_val < epsilon) {
+//            // --- EXPLORATION : Choix d'une vitesse aléatoire parmi les valides ---
+//            int random_offset = rand() % nombre_actions_possibles;
+//            actionA = offset_vitesse + random_offset;
+//        } else {
+//            // --- EXPLOITATION : Choix de la vitesse qui minimise le coût Q(s, a) ---
+//            auto start_it = QlearningValue[indexQlearning].begin() + offset_vitesse;
+//            auto min_it = std::min_element(start_it, QlearningValue[indexQlearning].end());
+//            actionA = (int)std::distance(QlearningValue[indexQlearning].begin(), min_it);
+//        }
+//
+//        vitessecouranteQlearning = actionA;
+//
+//        // ============================================================================
+//        // STEP 3 : Application de l'action a et calcul du COÛT (Récompense)
+//        // ============================================================================
+//        ApplicationVitesse(trace, EcheanceTailleQlearning, vitessecouranteQlearning, listeC, listeD);
+//        double cout = cout_nrj(vitessecouranteQlearning, maxS);
+//
+//        // ============================================================================
+//        // STEP 4 : Calcul de l'état SUIVANT s' (après application de la vitesse)
+//        // ============================================================================
+//        vector<int> EtatQlearningSuivant;
+//        ShiftAjoutMultiJob(EcheanceTailleQlearning,job_arrive,listeD); // deadlien - 1, non ca ne va pas car je prends pas en compte les arrive
+//        CalculEtatMDP(EcheanceTailleQlearning, listeD, listeC, maxD, EtatQlearningSuivant);
+//
+//        int indexSuivant = 0;
+//        for (auto itesp = espace_detat_init.begin(); itesp != espace_detat_init.end(); ++itesp) {
+//            if (*itesp == EtatQlearningSuivant) {
+//                indexSuivant = (int)std::distance(espace_detat_init.begin(), itesp);
+//                break;
+//            }
+//        }
+//
+//        // ============================================================================
+//        // STEP 5 : Évaluation du meilleur coût futur et MISE À JOUR de Q(s, a)
+//        // ============================================================================
+//        // min Q(s', a') pour l'état suivant
+//        auto start_next_it = QlearningValue[indexSuivant].begin() + (int)EtatQlearningSuivant[0];
+//        double minNextQ = *std::min_element(start_next_it, QlearningValue[indexSuivant].end());
+//
+//        // Équation de Bellman (Minimisation du coût)
+//        double currentQ = QlearningValue[indexQlearning][actionA];
+//        QlearningValue[indexQlearning][actionA] = currentQ + ratelearningtime * (cout + discount_factor * minNextQ - currentQ);
+//                
+                
+        // ============================================================================
+        // ÉTAPE 1 : État courant Wn
+        // ============================================================================
+        // EtatQlearning correspond à l'état du système au début de l'étape n (avant choix de la vitesse)
+        vector<int> EtatQlearning;
+        CalculEtatMDP(EcheanceTailleQlearning, listeD, listeC, maxD, EtatQlearning);
+
+        // Recherche de l'index de W_n dans l'espace d'état
+        int indexQlearning = 0;
+        for (auto itesp = espace_detat_init.begin(); itesp != espace_detat_init.end(); ++itesp) {
+            if (*itesp == EtatQlearning) {
+                indexQlearning = (int)std::distance(espace_detat_init.begin(), itesp);
+                break;
+            }
+        }
+
+        // ============================================================================
+        // ÉTAPE 2 : Choix de la vitesse S_n via hn(W_n) [Epsilon-Greedy]
+        // ============================================================================
+        int offset_vitesse = (int)EtatQlearning[0]; // Vitesse minimale admissible dans l'état W_n
+        int bound_vitesse = *std::max_element(EtatQlearning.begin(), EtatQlearning.end());
+        int nombre_actions_possibles = bound_vitesse - offset_vitesse + 1;
+
+        double epsilon = 0.1; // Seuil d'exploration
+
+        double random_val = (double)rand() / RAND_MAX;
+
+        if (random_val < epsilon) {
+            // --- EXPLORATION ---
+            int random_offset = rand() % nombre_actions_possibles;
+            vitessecouranteQlearning = offset_vitesse + random_offset;
+        } else {
+            // --- EXPLOITATION : min Q(W_n, s) ---
+            auto start_it = QlearningValue[indexQlearning].begin() + offset_vitesse;
+            auto min_it = std::min_element(start_it, QlearningValue[indexQlearning].end());
+            vitessecouranteQlearning = (int)std::distance(QlearningValue[indexQlearning].begin(), min_it);
+        }
+
+        // ============================================================================
+        // ÉTAPE 3 : Arrivée des nouveaux travaux (A_{n+1}) & Transition d'état
+        // W_{n+1} <- Succ(W_n, S_n, A_{n+1})
+        // ============================================================================
+        // 1. On applique d'abord la vitesse choisie S_n sur les tâches actuelles
+        ApplicationVitesse(trace, EcheanceTailleQlearning, vitessecouranteQlearning, listeC, listeD);
+        // 2. On intègre les nouveaux travaux arrivants A_{n+1} (job_arrive)
+        ShiftAjoutMultiJob(EcheanceTailleQlearning, job_arrive, listeD);
+        // 3. Calcul du nouvel état W_{n+1} résultant
+        vector<int> EtatSuivant;
+        CalculEtatMDP(EcheanceTailleQlearning, listeD, listeC, maxD, EtatSuivant);
+
+        int indexEtatSuivant = 0;
+        for (auto itesp = espace_detat_init.begin(); itesp != espace_detat_init.end(); ++itesp) {
+            if (*itesp == EtatSuivant) {
+                indexEtatSuivant = (int)std::distance(espace_detat_init.begin(), itesp);
+                break;
+            }
+        }
+
+        // ============================================================================
+        // ÉTAPE 4 : Calcul du coût immédiat Power(S_n)
+        // ============================================================================
+        double cout = cout_nrj(vitessecouranteQlearning, maxS);
+
+        // ============================================================================
+        // ÉTAPE 5 : Évaluation du meilleur coût futur min_{s'} Q(W_{n+1}, s')
+        //           et Mise à jour de Q(W_n, S_n)
+        // ============================================================================
+        // Recherche du coût minimal accessible depuis l'état W_{n+1}
+        auto start_next_it = QlearningValue[indexEtatSuivant].begin() + (int)EtatSuivant[0];
+        double min_next_Q = *std::min_element(start_next_it, QlearningValue[indexEtatSuivant].end());
+
+        // Équation : Q(W_n, S_n) <- (1 - lambda) * Q(W_n, S_n) + lambda * (Power(S_n) + gamma * min_{s'} Q(W_{n+1}, s'))
+        double current_Q = QlearningValue[indexQlearning][vitessecouranteQlearning];
+
+        QlearningValue[indexQlearning][vitessecouranteQlearning] = current_Q + ratelearningtime * (cout + discount_factor * min_next_Q - current_Q);
+        
+        /// ==============================================================================
         
         cout_OA_Online += cout_nrj(vitessecouranteOA,INFINITY);
         totvitesseOA += vitessecouranteOA;
@@ -470,18 +703,22 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
         cout_MDP_Online += cout_nrj(vitessecouranteMDP,INFINITY);
         totvitesseMDPOPT += vitessecouranteMDPOPT;
         cout_MDPOPT_Online += cout_nrj(vitessecouranteMDPOPT,INFINITY);
+        // cout total du Qlearning
+        totvitesseQlearning += vitessecouranteQlearning;
+        cout_Qlearning_Online += cout_nrj(vitessecouranteQlearning,INFINITY);
 
         if (vitessecouranteMDP != vitessecouranteMDPOPT)
             LOG("Vitesses: OA " << vitessecouranteOA << " Online " << vitessecouranteMDP << " OPTIMAL " << vitessecouranteMDPOPT);
-
-//        cout << "Vitesses: OA " << vitessecouranteOA << " Online " << vitessecouranteMDP << " OPTIMAL " << vitessecouranteMDPOPT << endl;
-
         if (trace) {
             i += TimeStepArrivalDate;
         } else {
             i++;
         }
     }
+
+    
+    cout << "cout_OA " << cout_OA_Online/(double)simu << "  et online " << cout_MDP_Online/(double)simu << " et OPTIMAL " <<  cout_MDPOPT_Online/(double)simu << " Qlearning " << cout_Qlearning_Online/(double)simu << endl;
+    
     LOG("cout_OA " << cout_OA_Online/(double)simu << "  et online " << cout_MDP_Online/(double)simu << " et OPTIMAL " <<  cout_MDPOPT_Online/(double)simu);
     LOG("% de différence, overcost de OA vs online, (Cout_OA - cout_online)/cout_online: " << (double)(cout_OA_Online - cout_MDP_Online)*100/(double)cout_MDP_Online);
     LOG("% de différence, overcost de online vs OPTIMAL, (Cout_online - cout_optimal)/cout_optimal: " << (double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online);
