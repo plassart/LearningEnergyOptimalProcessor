@@ -7,67 +7,30 @@
 //
 
 #include "LearningArrival.hpp"
-#include "parserTraces.hpp"
 #include "config.hpp" 
 
 bool operator==(const Job& a, const Job& b) {
     return a.taille == b.taille && a.deadline == b.deadline;
 }
 
-/************************************************************************/
-/*** semi-norm: Span = Max-Min de la différence entre deux itérations ***/
-/************************************************************************/
-//double spanProbaMatrix(unordered_map<size_t, double> & Energie_MatrixProba, unordered_map<size_t, double> & Energie_MatrixProbaPREC,double epsilonProba_VI) {
-//    vector<double> MaxMin;
-//    //    double max_somme=0,min_somme=0;
-//    for (unordered_map<size_t, double>::iterator it = Energie_MatrixProba.begin(); it != Energie_MatrixProba.end(); it++) {
-//        //                max_somme = max(it->second-Energie_MatrixProbaPREC[it->first], max_somme);
-//        //                min_somme = min(it->second-Energie_MatrixProbaPREC[it->first], min_somme);
-//        MaxMin.push_back(it->second-Energie_MatrixProbaPREC[it->first]);
-//    }
-//    //        for (int i=0; i<a.size(); i++) {
-//    //                max_somme=0; min_somme=0;
-//    //                for (int j=0; j<a[i].size(); j++) {
-//    //                        max_somme = max(a[i][j], max_somme); min_somme = min(a[i][j], min_somme);
-//    //                }
-//    //                MaxVect.push_back(max_somme); MinVect.push_back(min_somme);
-//    //        }
-//    //    cout << "MaxMin: " << MaxMin << endl;
-//    double span_value = *max_element(MaxMin.begin(), MaxMin.end()) - *min_element(MaxMin.begin(), MaxMin.end());
-//    // cout << "span_value: " << span_value << " max => " <<  *max_element(MaxMin.begin(), MaxMin.end()) << " et " << *min_element(MaxMin.begin(), MaxMin.end()) << endl;
-//    epsilonProba_VI = span_value;
-//    return span_value;
-//}
 double spanProbaMatrix(vector<double> & Energie_MatrixProba, vector<double> & Energie_MatrixProbaPREC,double epsilonProba_VI) {
     vector<double> MaxMin;
-    //    double max_somme=0,min_somme=0;
     for (vector<double>::iterator it = Energie_MatrixProba.begin(); it != Energie_MatrixProba.end(); it++) {
-        //                max_somme = max(it->second-Energie_MatrixProbaPREC[it->first], max_somme);
-        //                min_somme = min(it->second-Energie_MatrixProbaPREC[it->first], min_somme);
         MaxMin.push_back((*it)-Energie_MatrixProbaPREC[(int)distance(Energie_MatrixProba.begin(), it)]);
     }
-    //        for (int i=0; i<a.size(); i++) {
-    //                max_somme=0; min_somme=0;
-    //                for (int j=0; j<a[i].size(); j++) {
-    //                        max_somme = max(a[i][j], max_somme); min_somme = min(a[i][j], min_somme);
-    //                }
-    //                MaxVect.push_back(max_somme); MinVect.push_back(min_somme);
-    //        }
-    //    cout << "MaxMin: " << MaxMin << endl;
     double span_value = *max_element(MaxMin.begin(), MaxMin.end()) - *min_element(MaxMin.begin(), MaxMin.end());
-    // cout << "span_value: " << span_value << " max => " <<  *max_element(MaxMin.begin(), MaxMin.end()) << " et " << *min_element(MaxMin.begin(), MaxMin.end()) << endl;
     epsilonProba_VI = span_value;
     return span_value;
 }
 
-// Vérification at each t and \forall x \in X, |Et+1(x) - Et(x)| < \epsilon
-bool comparaison_boucle_ProbaMatrix(unordered_map<size_t, double> & Energie_MatrixProba, unordered_map<size_t, double> & Energie_MatrixProbaPREC,double epsilonProba_VI) {
-    for (unordered_map<size_t, double>::iterator it_compare = Energie_MatrixProba.begin(); it_compare != Energie_MatrixProba.end(); it_compare++) {
-        if (abs(it_compare->second - Energie_MatrixProbaPREC[it_compare->first]) > epsilonProba_VI)
-            return false;
-    }
-    return true;
-}
+//// Vérification at each t and \forall x \in X, |Et+1(x) - Et(x)| < \epsilon
+//bool comparaison_boucle_ProbaMatrix(unordered_map<size_t, double> & Energie_MatrixProba, unordered_map<size_t, double> & Energie_MatrixProbaPREC,double epsilonProba_VI) {
+//    for (unordered_map<size_t, double>::iterator it_compare = Energie_MatrixProba.begin(); it_compare != Energie_MatrixProba.end(); it_compare++) {
+//        if (abs(it_compare->second - Energie_MatrixProbaPREC[it_compare->first]) > epsilonProba_VI)
+//            return false;
+//    }
+//    return true;
+//}
 
 // Applique la vitessecourante à l'ensemble des jobs présent EcheanceTailleX
 // INPUT : EcheanceTailleMDP composé de (deadline,taille)
@@ -110,6 +73,7 @@ int ApplicationVitesse(bool trace, vector<vector<int> > & EcheanceTailleMDP,doub
     }
     return 0;
 }
+
 // Shift l'espace d'etat d'un unité pour les deadlines, et ajout du nouveau job à l'ensemble des jobs présent EcheanceTailleX
 // INPUT : EcheanceTailleMDP composé de (deadline,taille)
 int ShiftAjout(vector<vector<int> > & EcheanceTailleMDP,int taille,int deadline) {
@@ -261,29 +225,6 @@ int CalculEtatMDP(vector<vector<int> > & EcheanceTailleMDP,map<int,int> & listeD
 }
 // Calcul Etat suivant OA; taille de l'etat peut être inférieur à \Delta car seul compte la pente maximale, donc le dernier plateau n'est pas pris en compte
 int CalculEtatOA(vector<vector<int> > & EcheanceTailleOA,map<int,int> & listeD, map<int,int> & listeC, int maxD, vector<int> & EtatOA) {
-    //    // EtatOA sous forme d'escalier
-    //    int size=0;
-    //    if (EcheanceTailleOA.size()>0) {
-    //        // deadline maximale courante
-    //        size = EcheanceTailleOA[EcheanceTailleOA.size()-1][0];
-    //    }
-    //    vector<int> stateOA(size,0);
-    //    int somme=0;
-    //    for (int iOA=0; iOA<EcheanceTailleOA.size(); iOA++) {
-    //        for (int is=1;is<EcheanceTailleOA[iOA].size(); is++)
-    //            somme+=EcheanceTailleOA[iOA][is];
-    //        stateOA[EcheanceTailleOA[iOA][0]-1]=somme;
-    //    }
-    //    if (stateOA.empty())
-    //        stateOA={0,0,0};
-    //    // Etude des echeances non analysees et actualisation des valeurs des plats avant les sauts.
-    //    cout << "3" << endl;
-    //    for (int i=1; i<=stateOA.size(); i++) {
-    //        if (stateOA[i]==0)
-    //            stateOA[i]=stateOA[i-1];
-    //    }
-    //    EtatOA = stateOA;
-    //    cout << "4" << endl;
     vector<vector<int> > EcheanceTailleOAReduce,EcheanceTailleOAReduceInter;
     // (c,d) => (c, dreduce), se ramène à la taille \Delta
     EcheanceTailleOAReduce=EcheanceTailleOA;
@@ -349,17 +290,12 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
     
     double ratelearningtime = (double)30/100;
     
-//    int DebApresLearning=0,simu=100000;
-    int DebApresLearning=0,simu=10000000;
-    if (trace) {
-        DebApresLearning = JobsList.begin()->first + ceil((max_map_element(JobsList)->first - min_map_element(JobsList)->first)*ratelearningtime);
-        simu = max_map_element(JobsList)->first;
-    }
+    //    int DebApresLearning=0,simu=100000;
+    int simu=100000;
     int ct,dt;
     
     // initialisation du Qlearning
     vector<vector<double> > QlearningValue(espace_detat_init.size(), vector<double>(maxS)); // matrice de Qlearning
-    int indexQlearningprec = 0;
     
     //@TODO mettre le cas multiJob, avec traces
     for (int i=0;i<simu; i++) {
@@ -372,25 +308,6 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
             ct=output[0][0]; dt=output[1][0];
             JobArrive = {ct,dt};
             job_arrive.push_back(JobArrive);
-        } else {
-            //            // Les jobs sont eloignes les uns des autres dues au timestep
-            //            for (int j=0; j<(double)TimeStepArrivalDate; j++) {
-            //                if (JobsList.find(j+i+DebApresLearning) != JobsList.end()) {
-            //                    // Cas arrivée on récupére son c et d
-            //                    if (JobsList[j+i+DebApresLearning].empty())
-            //                        cout << "PB" << endl;
-            //                    assert(!(JobsList[j+i+DebApresLearning].empty()));
-            //                    ct = JobsList[j+i+DebApresLearning][1]; // ReduceSizeInteger
-            //                    dt = JobsList[j+i+DebApresLearning][2];
-            //                    JobArrive = {ct,dt};
-            //                    job_arrive.push_back(JobArrive);
-            //                    cout << i << " => (" << ct << "," << dt << ")" << endl;
-            //                }
-            //            }
-            //            if (job_arrive.empty()) {
-            //                JobArrive = {0,0};
-            //                job_arrive.push_back(JobArrive);
-            //            }
         }
         
         // CAS MDP, shift 1 for deadlines, add new job
@@ -401,9 +318,6 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
         vector<int> EtatMDP;
         CalculEtatMDP(EcheanceTailleMDP,listeD,listeC,maxD, EtatMDP);
 
-        // Recherche de la position de letat en fonction du nouvel etat considéré
-        //        it2 = espace_detat_init.find(boost::hash_value(EtatMDP));//boost::hash_value
-        //        it2 = espace_detat_init.find(espace_detat_init.begin(),espace_detat_init.end(),EtatMDP);//boost::hash_value
         int index = 0; bool vue = 0;
         for (vector<vector<int> >::iterator itesp = espace_detat_init.begin(); itesp != espace_detat_init.end(); itesp++) {
             if (*itesp == EtatMDP) {
@@ -415,7 +329,6 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
         if (!vue) { // cas etat non vu lors de l'apprentissage, dans ce cas par défaut on prend vOA
             vitessecouranteMDP = calcul_vitesse_OA(EtatMDP);
         } else { // cas etat vu dans lapprentissage on prend la vitesse apprise.
-            //            vitessecouranteMDP = choixVitesse[boost::hash_value(EtatMDP)];//boost::hash_value
             vitessecouranteMDP = choixVitesse[index];
         }
         vitesse.push_back(vitessecouranteMDP);
@@ -432,24 +345,12 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
         ApplicationVitesse(trace,EcheanceTailleOA,vitessecouranteOA,listeC,listeD);
         vitesse_OA.push_back(vitessecouranteOA);
 
-        // @TODO cas optimal ??? TODO recuperation d'un VI precalculer ??
-        // @TODO je dois creer un etat intitial opt et une etat et une vitesse courante opt qui est differente de celle de MDP
-        //        cout << "TODO OPTIMAL ??" << endl;
-        
         // Cas MDP OPTIMAL
         ShiftAjoutMultiJob(EcheanceTailleMDPOPT,job_arrive,listeD);
 
         vector<int> EtatMDPOPT;
         CalculEtatMDP(EcheanceTailleMDPOPT,listeD,listeC,maxD,EtatMDPOPT);
 
-        //        int indexOPT = 0; bool vueOPT = 0;
-        //        for (vector<vector<double> >::iterator itespOPT = espaceVI.begin(); itespOPT != espaceVI.end(); itespOPT++) {
-        //            if (*itespOPT == (vector<int>())EtatMDPOPT) {
-        //                indexOPT = (int)distance(espaceVI.begin(), itespOPT);
-        //                vueOPT = 1;
-        //                break;
-        //            }
-        //        }
         int indexOPT = 0; bool vueOPT = 0;
         for (auto itespOPT = EspaceEtatHashOPT.begin(); itespOPT != EspaceEtatHashOPT.end(); ++itespOPT) {
             if (*itespOPT == EtatMDPOPT) {
@@ -461,164 +362,12 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
 
         if (!vue) { // cas etat non vu lors de l'apprentissage, dans ce cas par défaut on prend vOA
             vitessecouranteMDPOPT = calcul_vitesse_OA(EtatMDPOPT);
-            cout << "ETAT NON VU EN APPRENTISSAGE, PAS OPT, MAIS OA" << endl;
         } else { // cas etat vu dans lapprentissage on prend la vitesse apprise.
-            //            vitessecouranteMDP = choixVitesse[boost::hash_value(EtatMDP)];//boost::hash_value
             vitessecouranteMDPOPT = SpeedHashOPT[indexOPT];//sortie_VI[1][0][indexOPT];
         }
         vitesse_MDPOPT.push_back(vitessecouranteMDPOPT);
         ApplicationVitesse(trace,EcheanceTailleMDPOPT,vitessecouranteMDPOPT,listeC,listeD);
-        
-        //        cout << "DONE en cours OPTIMAL ??" << endl;
 
-        // a refaire, mùettre uen vitesse min et rajouter un ajout progressif de vetxuer taille differenets, ou mettre linfini sur des cqses mqis idoiot
-        //        s = max(calcul_OA_espace_gen((*it)),0)
-        
-//        /*** Qlearning ***/
-//        // Step 0 : calcul de l'etat suivant a partir de l'action actuel
-//        ShiftAjoutMultiJob(EcheanceTailleQlearning,job_arrive,listeD);
-//        vector<int> EtatQlearning;
-//        CalculEtatMDP(EcheanceTailleQlearning,listeD,listeC,maxD,EtatQlearning);
-//        // Recherche de la position de letat en fonction du nouvel etat considéré
-//        int indexQlearning = 0; bool vueQl = 0;
-//        for (vector<vector<int> >::iterator itesp = espace_detat_init.begin(); itesp != espace_detat_init.end(); itesp++) {
-//            if (*itesp == EtatQlearning) {
-//                indexQlearning = (int)distance(espace_detat_init.begin(), itesp);
-//                vueQl = 1;
-//                break;
-//            }
-//        }
-//        indexQlearningprec = indexQlearning;
-//        // Choix de la vitesse precedente pour la premire iteration, sinon cest la vitesse choisie à l'itération précédente
-//        if (i==0) vitessecouranteQlearning = calcul_vitesse_OAtrace(trace,EtatQlearning,listeC); // @TODO ca va pas on veut letat precedent !
-//        // Q(s',a), todo recuperer la vitesse max pour letat suivant
-//        // Attention le min en fonction des vitesses admissibles ou decide t on de la vitesse minimale ?
-//        // Contrainte de mon probleme
-//        //        double vitessechoisieQlearning = EtatQlearning[0];
-//        // Contrainte vitesse superieur au min du premier pas validé
-//        double maxNextQ = *std::min_element(QlearningValue[indexQlearning].begin()+(int)EtatQlearning[0],QlearningValue[indexQlearning].end());
-//        int indexMin = std::distance(QlearningValue[indexQlearning].begin(), std::min_element(QlearningValue[indexQlearning].begin()+(int)EtatQlearning[0], QlearningValue[indexQlearning].end()));
-//        
-//        vitessecouranteQlearning = indexMin; // @TODO a verifier : on souhaite la valeur de la vitesse et non l'index !
-//        ApplicationVitesse(trace,EcheanceTailleQlearning,vitessecouranteQlearning,listeC,listeD);
-//        // Formule Q-Learning
-//        QlearningValue[indexQlearningprec][vitessecouranteQlearning] = QlearningValue[indexQlearningprec][vitessecouranteQlearning]+ ratelearningtime * (cout_nrj(vitessecouranteQlearning,maxS) + discount_factor * maxNextQ - QlearningValue[indexQlearningprec][vitessecouranteQlearning]);
-//        
-//        if (std::distance(QlearningValue[75].begin(), std::min_element(QlearningValue[75].begin()+(int)espace_detat_init[75][0], QlearningValue[75].end())) != 5)
-//            cout << i << " => etat 5,10,10 => " << std::distance(QlearningValue[75].begin(), std::min_element(QlearningValue[75].begin()+(int)espace_detat_init[75][0], QlearningValue[75].end())) << endl;
-     
-        
-        //        =======
-
-//        // ============================================================================
-//        // STEP 0 : Récupération de l'état courant s et choix de l'action a
-//        // ============================================================================
-////        indexS = indexQlearning_courant; // L'index de l'état s courant (défini au pas précédent)
-//
-//        // Sélection de l'action a (vitesse) pour l'état courant s
-//        // Note : Si c'est un problème de MINIMISATION du coût, on prend le min
-//        auto start_it = QlearningValue[indexQlearning].begin() + (int)EtatQlearning[0];
-//        auto min_it = std::min_element(start_it, QlearningValue[indexQlearning].end());
-//
-//        int actionA = std::distance(QlearningValue[indexQlearning].begin(), min_it); // Vitesse choisie
-//        vitessecouranteQlearning = actionA;
-
-        
-        
-        
-//        // ============================================================================
-//        // STEP 1 : Prise en compte de l'ALÉA sur l'état courant
-//        // ============================================================================
-//        // L'aléa arrive et modifie les files / requêtes
-//        ShiftAjoutMultiJob(EcheanceTailleQlearning, job_arrive, listeD);
-//
-//        // On calcule l'état courant (qui intègre larrivee de laléa)
-//        vector<int> EtatQlearning;
-//        CalculEtatMDP(EcheanceTailleQlearning, listeD, listeC, maxD, EtatQlearning);
-//
-//        // Recherche de l'index de l'état courant dans lespace detat
-//        int indexQlearning = 0;
-//        bool vueQl = false;
-//        for (auto itesp = espace_detat_init.begin(); itesp != espace_detat_init.end(); ++itesp) {
-//            if (*itesp == EtatQlearning) {
-//                indexQlearning = (int)std::distance(espace_detat_init.begin(), itesp);
-//                vueQl = true;
-//                break;
-//            }
-//        }
-//
-//        //        // ============================================================================
-//        //        // STEP 2 : Choix de l'ACTION a (Vitesse) basé sur l'état s courant
-//        //        // ============================================================================
-//        //        int offset_vitesse = (int)EtatQlearning[0]; // Vitesse minimale admissible
-//        //
-//        //        // Sélection de la vitesse optimale pour l'état courant indexS
-//        //        auto start_it = QlearningValue[indexQlearning].begin() + offset_vitesse;
-//        //        auto min_it = std::min_element(start_it, QlearningValue[indexQlearning].end());
-//        //
-//        //        int actionA = (int)std::distance(QlearningValue[indexQlearning].begin(), min_it);
-//        //        vitessecouranteQlearning = actionA;
-//        
-//        // ============================================================================
-//        // STEP 2 : Choix de l'ACTION a (Vitesse) via EPSILON-GREEDY
-//        // ============================================================================
-//        int offset_vitesse = (int)EtatQlearning[0]; // Vitesse minimale admissible
-//        int bound_vitesse = *std::max_element(EtatQlearning.begin(), EtatQlearning.end());
-//        // Vitesse minimale admissible
-//        int nombre_actions_possibles = bound_vitesse - offset_vitesse + 1;
-//
-//        int actionA;
-//        double epsilon = 0.1; // 10% d'exploration (à ajuster)
-//
-//        // Tirage aléatoire entre 0.0 et 1.0
-//        double random_val = (double)rand() / RAND_MAX;
-//
-//        if (random_val < epsilon) {
-//            // --- EXPLORATION : Choix d'une vitesse aléatoire parmi les valides ---
-//            int random_offset = rand() % nombre_actions_possibles;
-//            actionA = offset_vitesse + random_offset;
-//        } else {
-//            // --- EXPLOITATION : Choix de la vitesse qui minimise le coût Q(s, a) ---
-//            auto start_it = QlearningValue[indexQlearning].begin() + offset_vitesse;
-//            auto min_it = std::min_element(start_it, QlearningValue[indexQlearning].end());
-//            actionA = (int)std::distance(QlearningValue[indexQlearning].begin(), min_it);
-//        }
-//
-//        vitessecouranteQlearning = actionA;
-//
-//        // ============================================================================
-//        // STEP 3 : Application de l'action a et calcul du COÛT (Récompense)
-//        // ============================================================================
-//        ApplicationVitesse(trace, EcheanceTailleQlearning, vitessecouranteQlearning, listeC, listeD);
-//        double cout = cout_nrj(vitessecouranteQlearning, maxS);
-//
-//        // ============================================================================
-//        // STEP 4 : Calcul de l'état SUIVANT s' (après application de la vitesse)
-//        // ============================================================================
-//        vector<int> EtatQlearningSuivant;
-//        ShiftAjoutMultiJob(EcheanceTailleQlearning,job_arrive,listeD); // deadlien - 1, non ca ne va pas car je prends pas en compte les arrive
-//        CalculEtatMDP(EcheanceTailleQlearning, listeD, listeC, maxD, EtatQlearningSuivant);
-//
-//        int indexSuivant = 0;
-//        for (auto itesp = espace_detat_init.begin(); itesp != espace_detat_init.end(); ++itesp) {
-//            if (*itesp == EtatQlearningSuivant) {
-//                indexSuivant = (int)std::distance(espace_detat_init.begin(), itesp);
-//                break;
-//            }
-//        }
-//
-//        // ============================================================================
-//        // STEP 5 : Évaluation du meilleur coût futur et MISE À JOUR de Q(s, a)
-//        // ============================================================================
-//        // min Q(s', a') pour l'état suivant
-//        auto start_next_it = QlearningValue[indexSuivant].begin() + (int)EtatQlearningSuivant[0];
-//        double minNextQ = *std::min_element(start_next_it, QlearningValue[indexSuivant].end());
-//
-//        // Équation de Bellman (Minimisation du coût)
-//        double currentQ = QlearningValue[indexQlearning][actionA];
-//        QlearningValue[indexQlearning][actionA] = currentQ + ratelearningtime * (cout + discount_factor * minNextQ - currentQ);
-//                
-                
         // ============================================================================
         // ÉTAPE 1 : État courant Wn
         // ============================================================================
@@ -707,29 +456,18 @@ vector<vector<double> > RealAlgoSimuVitAppHash(mt19937 generator,uniform_real_di
         totvitesseQlearning += vitessecouranteQlearning;
         cout_Qlearning_Online += cout_nrj(vitessecouranteQlearning,INFINITY);
 
-        if (vitessecouranteMDP != vitessecouranteMDPOPT)
-            LOG("Vitesses: OA " << vitessecouranteOA << " Online " << vitessecouranteMDP << " OPTIMAL " << vitessecouranteMDPOPT);
-        if (trace) {
-            i += TimeStepArrivalDate;
-        } else {
-            i++;
-        }
+        i++;
     }
 
     
-    cout << "cout_OA " << cout_OA_Online/(double)simu << "  et online " << cout_MDP_Online/(double)simu << " et OPTIMAL " <<  cout_MDPOPT_Online/(double)simu << " Qlearning " << cout_Qlearning_Online/(double)simu << endl;
+    cout << "cost_OA " << cout_OA_Online/(double)simu << " Online " << cout_MDP_Online/(double)simu << " Optimal " <<  cout_MDPOPT_Online/(double)simu << " Qlearning " << cout_Qlearning_Online/(double)simu << endl;
     
     LOG("cout_OA " << cout_OA_Online/(double)simu << "  et online " << cout_MDP_Online/(double)simu << " et OPTIMAL " <<  cout_MDPOPT_Online/(double)simu);
     LOG("% de différence, overcost de OA vs online, (Cout_OA - cout_online)/cout_online: " << (double)(cout_OA_Online - cout_MDP_Online)*100/(double)cout_MDP_Online);
     LOG("% de différence, overcost de online vs OPTIMAL, (Cout_online - cout_optimal)/cout_optimal: " << (double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online);
-    if ((double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online < 0) {
-        cout << "=====> STOP : " <<  (double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online << endl;
-    } else {
-        cout << "OK : " << (double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online << endl;
-        LOG("OK");
-    }
-    // @TODO ajouter les sortie MDPOPT pour reutiliser l'optimql ensuite
-    // ATTENTION LE CAS jobs differents nest pas pris en compte, a gerer !!!!
+    
+    // @decommenter 
+    // cout << "OverCost MDP vs OPT : " << (double)(cout_MDP_Online - cout_MDPOPT_Online)*100/(double)cout_MDPOPT_Online << endl;
     
     vector<vector<double> > sortie;
     sortie.push_back(vitesse); sortie.push_back(vitesse_OA);
@@ -798,13 +536,6 @@ int ChangementEtatTravailRestantPlusieursJobs(vector<int> etat_prec, vector<int>
     return 0;
 }
 
-/** Apprentissage_Matrice_proba_Justearrive: Apprentissage de la matrice de proba à partir des traces et donc des jobs arrivés
- ** Input  :
- ** 
- ** Output :
- ** 
- **/
-//int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distribution<double> dis,int nbSimu,vector<vector<double> > & espaceEtat,double discfact, int maxP, int maxC, int maxD, int maxS, map<int,vector<Job> > & matrix_job, unordered_map<size_t,vector<int> > & EspaceEtatHash,  unordered_map<size_t,double> & ValueHash,unordered_map<size_t,double> & SpeedHash,unordered_map<size_t,double> & VitesseGen_MatrixProb, double epsProba, double epsVI, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,int TimeStepArrivalDate) {
 int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distribution<double> dis,int nbSimu,vector<vector<double> > & espaceEtat,double discfact, int maxP, int maxC, int maxD, int maxS, map<int,vector<Job> > & matrix_job, vector<vector<int> > & EspaceEtatHash, vector<double> & ValueHash, vector<double> & SpeedHash, vector<vector<int> > & EspaceEtatHashOPT, vector<double> & ValueHashOPT, vector<double> & SpeedHashOPT, vector<double> & VitesseGen_MatrixProb, double epsProba, double epsVI, bool trace, map<int,vector<int> > & JobsList, map<int,int> & ReduceDeadlineInteger, map<int,int> & ReduceSizeInteger,int TimeStepArrivalDate,vector<map<int, vector<Job> > > ResJob, vector<double> & probadiffApp) {
     
     // P(a) avec a \in \MA, où \MA est la liste (ct,dt) par ordre croissant en ct puis en dt
@@ -816,7 +547,6 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
     size_t Cle;
     int i=0,ct,dt,deb;
     
-    
     // Version Optimale
     unordered_map<size_t,vector<vector<int> > > JobArrivalHachProbaOPT;
     unordered_map<size_t,double> ProbaJobArrivalOPT;
@@ -824,25 +554,6 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
     int maxSize=0, maxDeadline=0;
     size_t jobIndex = 0;   // clé qui s'incrémente pour chaque job
     double sommeArrivals = 0.0;  // <- pour accumuler toutes les arrival_rate
-//    for (auto &pair : matrix_job) {
-//        int cleMatrix = pair.first;              // clé du map<int, vector<Job>>
-//        vector<Job> & jobs = pair.second;        // liste des jobs pour cette clé
-//        for (const Job &j : jobs) {
-//            // ---- 1) Ajouter la probabilité d’arrivée ----
-//            ProbaJobArrivalOPT[jobIndex] = j.arrival_rate;
-//            // Ajout dans la somme
-//            sommeArrivals += j.arrival_rate;
-//            // ---- 2) Ajouter les caractéristiques du job ----
-//            JobArrivalHachProbaOPT[jobIndex] = {
-//                { j.taille, j.deadline }
-//            };
-//            LOG("probaOPT: " << ProbaJobArrivalOPT[jobIndex]);
-//            LOG("JobOPT  : " << JobArrivalHachProbaOPT[jobIndex]);
-//            maxSize = max(maxSize, j.taille);
-//            maxDeadline = max(maxDeadline, j.deadline);
-//            jobIndex++;
-//        }
-//    }
     
     // Pour faciliter la recherche de job existant, on peut créer un map temporaire
     // qui mappe les caractéristiques d'un job vers son index dans JobArrivalHachProbaOPT
@@ -866,17 +577,12 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
                 // Mettre à jour maxSize et maxDeadline si besoin
                 maxSize = max(maxSize, j.taille);
                 maxDeadline = max(maxDeadline, j.deadline);
-                LOG("probaOPT: " << ProbaJobArrivalOPT[jobIndex]);
-                LOG("JobOPT  : " << JobArrivalHachProbaOPT[jobIndex]);
                 jobIndex++;
             }
             // Toujours ajouter à la somme totale
             sommeArrivals += j.arrival_rate;
         }
     }
-
-    
-    
     // 3) Placer la somme dans ProbaJobArrivalOPT[0]
     jobIndex++;
     ProbaJobArrivalOPT[jobIndex] = 1-sommeArrivals;
@@ -893,7 +599,6 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
     vector<double>::iterator itMaxOPT;
     vector<double> ValueHashPrecOPT;
     int iterOPT=0;
-    //    vector<vector<int> > EspaceEtatHashOPT; vector<double> ValueHashOPT; vector<double> SpeedHashOPT;
     // Init
     for (vector<vector<double> >::iterator it = espaceEtatOPT.begin(); it != espaceEtatOPT.end(); it++) {
         vector<int> etatOPT((*it).begin(), (*it).end());
@@ -904,11 +609,6 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
     }
     // <=========== 2) Value Iteration OPTIMAL ===========>
     // On peut etre intelligent pour l'OPTIMAL, on connait notre deadline maximale et notre taille maximale; lespace detat peut donc etre naturellement reduit.
-    LOG("==> DEBUT Value iteration OPTIMAL sur les jobs");
-    //    auto it = ProbaJobArrival.begin();   // test
-    //    it->second = 0.20;
-    //    it++;
-    //    it->second = 0.80;
     while (true) {
         iterOPT++;
         if(!(spanProbaMatrix(ValueHashOPT,ValueHashPrecOPT,epsVI) > epsVI) && iterOPT>1) {
@@ -935,15 +635,10 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
             ValeurPossOPT.clear();
         }
     }
-    LOG(EspaceEtatHashOPT.size() << " et Hash table: " << espaceEtatOPT.size());
-    LOG("State where the speed is different from OA policy speed");
-
     
     // <=========== 1) Apprentissage de P(a), la proba des arrivées sur nbSimu / Learning algo ===========>
-    // @TODO creer en parallele lespace detat, ajout des espaces detats a chaque nouvelle arrivee
     // Pour chaque a => P(a), qui est amélioré à chaque pas d'iteration
     // P(a) = [JobArrivalHachProba, ProbaJobArrival] // Table de hachage avec la même clef boost::hash_value
-    LOG("==> DEBUT CREATION FUNCTION ARRIVAL PROBA");
     while (i < nbSimu) {
         deb = JobsList.begin()->first; // creation du job arrivee
         if (!trace) {
@@ -952,23 +647,6 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
             ct=output[0][0]; dt=output[1][0];
             JobArrive = {ct,dt};
             job_arrive.push_back(JobArrive);
-        } else {
-            // <====== Cas multijob avec traces ======>
-            //            job_arrive.clear();
-            //            // Parcours la liste de jobs pour entre deux pas de temps entier
-            //            for (int j=i; j<i+(double)TimeStepArrivalDate; j++) {
-            //                if (JobsList.find(j+deb) != JobsList.end()) {
-            //                    // Cas arrivée on récupére son c et d
-            //                    ct = ReduceSizeInteger[JobsList[j+deb][1]];
-            //                    dt = ReduceDeadlineInteger[JobsList[j+deb][2]];
-            //                    JobArrive = {ct,dt};
-            //                    job_arrive.push_back(JobArrive);
-            //                }
-            //            }
-            //            if (job_arrive.empty()) {
-            //                JobArrive = {0,0};
-            //                job_arrive.push_back(JobArrive);
-            //            }
         }
         // Several Jobs
         Cle = boost::hash_value(job_arrive);
@@ -997,8 +675,7 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
             i+=1;
         }
     }
-    LOG("==> END CREATION FUNCTION ARRIVAL PROBA");
-        
+    
     // <=========== Création de l'espace detat en fonction des arrivée / nettoyage des matrices/vecteurs ===========>
     vector<vector<double> > espace_detat_bis,espaceEtat2;
     int maxtaille = 0;
@@ -1012,7 +689,6 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
             ++it; // Advance the iterator if not erased
         }
     }
-    LOG("Simplified state of arrival");
     // Parcours l'ensemble des arrivées, regarde le max des sommes des c_i
     for (auto it = JobArrivalHachProba.begin(); it != JobArrivalHachProba.end(); it++) {
         int val = 0;
@@ -1021,9 +697,6 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
         }
         if (val>maxtaille)
             maxtaille = val;
-        //        Affiche(it->second);
-        LOG("proba: " << ProbaJobArrival[it->first] << "\n"); // Si proba faible on la supprime
-        LOG("proba: " << JobArrivalHachProba[it->first] << "\n"); // Si proba faible on la supprime
     }
     
     espaceEtat2 = creation_espace_detat(maxtaille,maxD,espace_detat_bis);
@@ -1033,7 +706,6 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
     vector<double>::iterator itMax;
     vector<double> ValueHashPrec;
     int iter=0;
-    size_t CleVI;
     // Init
     for (vector<vector<double> >::iterator it = espaceEtat2.begin(); it != espaceEtat2.end(); it++) {
         vector<int> etat((*it).begin(), (*it).end());
@@ -1043,11 +715,6 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
         SpeedHash.push_back(0);
     }
     // <=========== 2) Value Iteration sur la matrice/vecteur de proba des actions q(a) ===========>
-    LOG("==> DEBUT Value iteration sur les jobs");
-    //    auto it = ProbaJobArrival.begin();   // test
-    //    it->second = 0.20;
-    //    it++;
-    //    it->second = 0.80;
     while (true) {
         iter++;
         if(!(spanProbaMatrix(ValueHash,ValueHashPrec,epsVI) > epsVI) && iter>1) {
@@ -1074,15 +741,6 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
             ValeurPoss.clear();
         }
     }
-    LOG(EspaceEtatHash.size() << " et Hash table: " << espaceEtat2.size());
-    LOG("State where the speed is different from OA policy speed");
-    
-    
-    // @TODO recuperer les valeur interessante : JobArrivalHachProba, ProbaJobArrival pour chaque simulation. Avec matrix_job, on peut tracer qt-q
-    // @TODO comparer la valeur de Resjob vrai valeur AVEC la valeur apprise probaJob Arrival
-    ResJob;
-    
-    // @TODO test a nettoyer
     
     // Fusion des jobs identiques
     vector<map<int, vector<Job> > >  FusionResJob = ResJob;
@@ -1115,12 +773,7 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
             }
         }
     
-    
-//    unordered_map<size_t,vector<vector<int> > > JobArrivalHachProba;
-//    unordered_map<size_t,double> ProbaJobArrival,Nvisit; // @TODO question t ou nbre de visit ????? A verifier, dans le nouvel algo
-    //@TODO sur matrixJob map<int,vector<Job> > & matrix_job
     vector<Job> test = matrix_job[0];
-    
     vector<vector<double>> resultatApprentisssage;
 
     for (const auto& [key, matrices] : JobArrivalHachProba) {
@@ -1171,14 +824,10 @@ int Apprentissage_Matrice_proba_Justearrive(mt19937 generator,uniform_real_distr
         }
     }
 
-    LOG("test " <<  probaArrive);
     // la norme 1, soit la norme des ecarts
     double somme = 0;
     for (double val : probaArrive) {
         somme += std::fabs(val); // ou std::abs(val)
-    }
-    if (somme<0) {
-        cout << "ERROR" << endl;
     }
     double NormeUneIteration = somme; //*max_element(probaArrive.begin(), probaArrive.end());
     LOG("span norme pour ecart entre vrai et appris : " << NormeUneIteration);
